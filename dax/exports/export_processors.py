@@ -29,7 +29,18 @@ def export(rc, dirname):
 
 def _save_files(data, dirname):
     customs = [x for x in data if 'processor_yamlupload' in x]
-    print(customs)
+
+    for c in customs:
+        project_id = c['project_id']
+        repeat_id = c['repeat_id']
+        filename = c['processor_yamlupload']
+        dirpath = f'{dirname}/CUSTOM/{project_id}/{project_id}-{repeat_id}'
+        filepath = f'{dirpath}/{filename}'
+
+        os.makedirs(dirpath, exist_ok=False)
+
+        print(f'save CUSTOM:{project_id}:{repeat_id}:{filepath}')
+        save_file(rc, project_id, repeat_id, filepath)
 
 
 def _load_processors(rc):
@@ -58,6 +69,27 @@ def _load_processors(rc):
         data.append(d)
 
     return data
+
+
+def save_file(rc, project, repeat_id, filepath):
+    """Export file from REDCap, write to filepath."""
+
+    # Get the file contents from REDCap
+    try:
+        (cont, hdr) = rc.export_file(
+            record=project,
+            field='processor_yamlupload',
+            repeat_instance=repeat_id)
+
+        if cont == '':
+            raise Exception('error exporting file from REDCap')
+    except Exception as err:
+        logger.error(f'downloading file:{err}')
+        return
+
+    # Save contents to local file
+    with open(filepath, 'wb') as f:
+        f.write(cont)
 
 
 if __name__ == '__main__':
