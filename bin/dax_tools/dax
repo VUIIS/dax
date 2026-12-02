@@ -331,7 +331,7 @@ if __name__ == '__main__':
         except Exception as err:
             print(f'simulate failed:{err}')
 
-     elif args.command == 'run':
+    elif args.command == 'run':
         if args.debug:
             logging.basicConfig(stream=sys.stdout, level=logging.DEBUG)
         else:
