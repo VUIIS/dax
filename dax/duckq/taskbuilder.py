@@ -43,6 +43,7 @@ class TaskBuilder(object):
         self._rootdir = rootdir
         self._archive = 'localdir'
         self._dbfile = f'{rootdir}/db/dax.duckdb'
+        self._yamldir = f'{rootdir}/processors'
         self.load_main_settings(f'{rootdir}/settings/main.yaml')
         self._db = TaskQueue(self._dbfile)
         self.load_processors()
@@ -51,7 +52,6 @@ class TaskBuilder(object):
         self._build_enabled = build_enabled
 
     def load_main_settings(self, filename):
-        print('load main settings')
         logger.debug(f'load main settings:{filename}')
 
         # Load settings from yaml file
@@ -232,7 +232,6 @@ class TaskBuilder(object):
     def load_processors(self):
         yamlfile = f'{self._rootdir}/settings/processors.yaml'
 
-        print('load processors')
         logger.debug(f'loading processors:{yamlfile}')
 
         # Load processors from yaml file
