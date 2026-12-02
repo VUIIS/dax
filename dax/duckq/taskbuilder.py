@@ -51,6 +51,9 @@ class TaskBuilder(object):
         self._build_enabled = build_enabled
 
     def load_main_settings(self, filename):
+        print('load main settings')
+        logger.debug(f'load main settings:{filename}')
+
         # Load settings from yaml file
         with open(filename, 'r', encoding='utf-8') as f:
             data = yaml.safe_load(f)
@@ -228,6 +231,9 @@ class TaskBuilder(object):
 
     def load_processors(self):
         yamlfile = f'{self._rootdir}/settings/processors.yaml'
+
+        print('load processors')
+        logger.debug(f'loading processors:{yamlfile}')
 
         # Load processors from yaml file
         with open(yamlfile, 'r', encoding='utf-8') as f:
