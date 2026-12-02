@@ -39,8 +39,8 @@ logger = logging.getLogger('dax')
 class TaskBuilder(object):
     # Builds tasks and adds to queue
 
-    def __init__(self, root_dir, create_enabled=True, build_enabled=True):
-        self._rootdir = root_dir
+    def __init__(self, rootdir, create_enabled=True, build_enabled=True):
+        self._rootdir = rootdir
         self._archive = 'localdir'
         self._dbfile = f'{rootdir}/db/dax/dax.duckdb'
         self.load_main_settings(f'{rootdir}/settings/main.yaml')
