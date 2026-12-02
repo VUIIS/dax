@@ -7,7 +7,7 @@ if __name__ == '__main__':
     analysis = sys.argv[2]
 
     # Get an analysis launcher
-    alauncher = AnalysisLauncherNoXnat(rootdir)
+    alauncher = AnalysisLauncher(rootdir)
 
     # Queue requested analysis
     alauncher.queue_analysis(analysis)
