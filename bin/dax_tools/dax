@@ -8,6 +8,7 @@ Main DAX entry point
 import traceback
 import sys
 import os
+import logging
 
 import dax
 from dax import dax_tools_utils as dax_tools
@@ -15,6 +16,7 @@ from dax import dax_manager
 from dax import validate
 from dax import simulate
 from dax import rcq
+from dax import dax_run
 
 __author__ = "Benjamin Yvernault"
 __description__ = "Main python executable for dax."
@@ -27,7 +29,6 @@ def strip_leading_and_trailing_spaces(list_arg):
 
 
 def enable_stdout():
-    import logging
     logging.basicConfig(stream=sys.stdout, level=logging.DEBUG)
 
 
@@ -197,6 +198,18 @@ runs build, launch, update and upload.'
     trial_parser.add_argument('-s', dest='subject', help='Subject/Session to run on', required=True)
     trial_parser.add_argument('--debug', dest='debug', action='store_true')
 
+    # run:
+    run_desc = 'run commands'
+    run_parser = dax_parser.add_parser('run', help=run_desc)
+    run_parser.add_argument('--debug', dest='debug', action='store_true')
+    run_parser.add_argument('-p', dest='projects', help='Project(s) to run', required=False)
+    run_parser.add_argument('--rootdir', dest='rootdir', required=False, help='override root directory path, defaults to env DAXROOTDIR')
+    run_parser.add_argument('--create-only', dest='createonly', action='store_true', help='Only run the build step to create new assessors')
+    run_parser.add_argument('--build-only', dest='buildonly', action='store_true', help='Only run the build step to queue assessors')
+    run_parser.add_argument('--launch-only', dest='launchonly', action='store_true', help='Only run the step to launch jobs')
+    run_parser.add_argument('--update-only', dest='updateonly', action='store_true', help='Only run the step to update running jobs')
+    run_parser.add_argument('--finish-only', dest='finishonly', action='store_true', help='Only run the step to archive finished jobs')
+
     # version:
     version_desc = 'Print dax version.'
     dax_parser.add_parser('version', help=version_desc)
@@ -290,7 +303,6 @@ if __name__ == '__main__':
             print(err)
 
     elif args.command == 'simulate':
-        import logging
         from dax.simulate import DaxSimulator
         from dax.XnatUtils import get_interface
         from redcap import Project
@@ -319,8 +331,40 @@ if __name__ == '__main__':
         except Exception as err:
             print(f'simulate failed:{err}')
 
+     elif args.command == 'run':
+        if args.debug:
+            logging.basicConfig(stream=sys.stdout, level=logging.DEBUG)
+        else:
+            logging.basicConfig(stream=sys.stdout, level=logging.INFO)
+
+        try:
+            rootdir = os.environ['DAXROOTDIR']
+            _create = _build = _launch = _update = _finish = True
+
+            if args.createonly:
+                _build = _launch = _update = _finish = False
+            elif args.buildonly:
+                _create = _launch = _update = _finish = False
+            elif args.launchonly:
+                _create = _build = _update = _finish = False
+            elif args.updateonly:
+                _create = _build = _launch = _finish = False
+            elif args.finishonly:
+                _create = _build = _launch = _update = False
+
+            dax_run.run(
+                rootdir,
+                projects=args.projects,
+                run_create=_create,
+                run_build=_build,
+                run_launch=_launch,
+                run_update=_update,
+                run_finish=_finish,
+            )
+        except Exception as err:
+            print(f'run failed:{err}')
+
     elif args.command == 'export':
-        import logging
         from dax.exports import DaxExporter
         from dax.XnatUtils import get_interface
         from redcap import Project
@@ -374,8 +418,6 @@ if __name__ == '__main__':
             print('rcq failed!', err)
 
     elif args.command == 'trial':
-        import logging
-
         if args.debug:
             logging.basicConfig(stream=sys.stdout, level=logging.DEBUG)
         else:
