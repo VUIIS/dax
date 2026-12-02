@@ -45,7 +45,7 @@ class TaskBuilder(object):
         self._dbfile = f'{rootdir}/db/dax.duckdb'
         self.load_main_settings(f'{rootdir}/settings/main.yaml')
         self._db = TaskQueue(self._dbfile)
-        self._processors = self.load_processors()
+        self.load_processors()
         self._build_projects = self.projects_with_processing()
         self._create_enabled = create_enabled
         self._build_enabled = build_enabled
@@ -240,6 +240,7 @@ class TaskBuilder(object):
             data = yaml.safe_load(f)
 
         self._processors = pd.DataFrame(data).astype(str).fillna('')
+        return self._processors
 
     def _load_protocols(self, project):
         protocols = []
