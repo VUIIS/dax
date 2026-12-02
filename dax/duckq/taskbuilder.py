@@ -249,7 +249,7 @@ class TaskBuilder(object):
             'processor_file': 'FILE'
         })
 
-        df = df[['ID', 'PROJECT', 'FILTER', 'ARGS', 'FILE']]
+        df = df.reindex(columns=['ID', 'PROJECT', 'FILTER', 'ARGS', 'FILE'], fill_value='')
 
         self._processors = df.astype(str).fillna('')
 
