@@ -199,7 +199,7 @@ runs build, launch, update and upload.'
     trial_parser.add_argument('--debug', dest='debug', action='store_true')
 
     # run:
-    run_desc = 'run commands'
+    run_desc = 'run job manager steps'
     run_parser = dax_parser.add_parser('run', help=run_desc)
     run_parser.add_argument('--debug', dest='debug', action='store_true')
     run_parser.add_argument('-p', dest='projects', help='Project(s) to run', required=False)
