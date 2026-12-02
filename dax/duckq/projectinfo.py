@@ -74,7 +74,6 @@ def load_localdir(rootdir, project):
 
     # Decode inputs
     records = assrs.to_dict('records')
-    print(records)
     logger.info(f'records loaded {len(records)}')
 
     for i, r in enumerate(records):
