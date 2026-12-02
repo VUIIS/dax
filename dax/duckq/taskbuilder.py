@@ -238,7 +238,19 @@ class TaskBuilder(object):
         with open(yamlfile, 'r', encoding='utf-8') as f:
             data = yaml.safe_load(f)
 
-        self._processors = pd.DataFrame(data).astype(str).fillna('')
+        df = pd.DataFrame(data)
+
+        # Rename columns exported from REDCap
+        df = df.rename(columns={
+            'repeat_id': 'ID',
+            'project_id': 'PROJECT',
+            'processor_filter': 'FILTER',
+            'processor_args': 'ARGS',
+            'processor_file': 'FILE'
+        })
+
+        self._processors = pd.DataFrame(df).astype(str).fillna('')
+
         return self._processors
 
     def _load_protocols(self, project):
