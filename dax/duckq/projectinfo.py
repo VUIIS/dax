@@ -1,4 +1,5 @@
 import logging
+import fcntl
 
 from ..rcq.projectinfo import load_project_info
 
@@ -87,3 +88,125 @@ def load_localdir(rootdir, project):
     info['name'] = project
 
     return info
+
+
+def add_assessor_localdir(rootdir, info):
+    project = info['PROJECT']
+    dirpath = _tsvdir(rootdir, project)
+    filepath = f'{dirpath}/assessors.tsv'
+
+    # Copy so we can edit
+    _assessor = info.copy()
+
+    # Encode inputs from dict to string
+    _assessor['INPUTS'] = json.dumps(_assessor['INPUTS'])
+
+    # Append to .tsv file
+    with open(filepath+".lock", "w", newline="") as lock_file:
+        # Exclusive lock on lock file
+        fcntl.flock(lock_file, fnctl.LOCK_EX)
+
+        try:
+            # Check for existing row
+            df = read_csv(filepath, sep="\t", dtype=str)
+            matches = df.loc[
+                (df['PROJECT'] == _assessor['PROJECT']) &
+                (df['PROCTYPE'] == _assessor['PROCTYPE']) &
+                (df['INPUTS'] == _assessor['INPUTS'])
+            ]
+            if len(matches) > 0:
+                raise Exception('add assessor failed, found existing PROCTYPE/INPUTS')
+   
+            # Append row
+            with open(filepath, "a") as f:
+                # Write single row to end of file
+                pd.DataFrame([_assessor]).to_csv(f, sep="\t", index=False, header=False)
+
+        finally:
+            # release file lock
+            fnctl.flock(lock_file, fnctl.LOCK_UN)
+
+
+def update_procstatus_localdir(rootdir, info, procstatus):
+    project = info['PROJECT']
+    dirpath = _tsvdir(rootdir, project)
+    filepath = f'{dirpath}/assessors.tsv'
+
+    with open(filepath+".lock", "w", newline="") as lock_file:
+        # Exclusive lock on lock file
+        fcntl.flock(lock_file, fnctl.LOCK_EX)
+
+        try:
+            # Read file
+            df = read_csv(filepath, sep="\t", dtype=str)
+
+            # Set value
+            df.loc[
+                (df['PROJECT'] == info['PROJECT']) & (df['ASSR'] == info['ASSR']), 
+                'PROCSTATUS'
+            ] = procstatus
+
+            # Write file
+            df.to_csv(filepath, sep="\t", index=False)
+        finally:
+            # release file lock
+            fnctl.flock(lock_file, fnctl.LOCK_UN)
+
+
+def update_qcstatus_localdir(rootdir, assessor, qcstatus):
+    project = info['PROJECT']
+    dirpath = _tsvdir(rootdir, project)
+    filepath = f'{dirpath}/assessors.tsv'
+
+    with open(filepath+".lock", "w", newline="") as lock_file:
+        # Exclusive lock on lock file
+        fcntl.flock(lock_file, fnctl.LOCK_EX)
+
+        try:
+            # Read file
+            df = read_csv(filepath, sep="\t", dtype=str)
+
+            # Set value
+            df.loc[
+                (df['PROJECT'] == info['PROJECT']) & (df['ASSR'] == info['ASSR']), 
+                'QCSTATUS'
+            ] = qcstatus
+
+            # Write file
+            df.to_csv(filepath, sep="\t", index=False)
+        finally:
+            # release file lock
+            fnctl.flock(lock_file, fnctl.LOCK_UN)
+
+
+def update_procstatus_xnat(info, procstatus):
+    xsitype = info['xsitype']
+
+    with get_interface() as xnat:
+        assr = xnat.select_assessor(
+            info['PROJECT'],
+            info['SUBJECT'],
+            info['SESSION'],
+            info['ASSR']
+        )
+
+        assr.attrs.set(
+            f'{+xsitype}/procstatus',
+            procstatus
+        )
+
+def update_qcstatus_xnat(info, qcstatus):
+    xsitype = info['xsitype']
+
+    with get_interface() as xnat:
+        assr = xnat.select_assessor(
+            info['PROJECT'],
+            info['SUBJECT'],
+            info['SESSION'],
+            info['ASSR']
+        )
+
+        assr.attrs.set(
+            f'{xsitype}/validation/status',
+            qcstatus
+        )

@@ -20,6 +20,7 @@ from ..task import (
     RERUN,
     NEEDS_QA,
 )
+from .projectinfo import add_assessor_localdir as add_assessor
 
 
 # Logger for logs
@@ -526,6 +527,58 @@ class Processor(object):
 
             # extra blank line
             f.write('\n')
+
+    def create_assessor(self, rootdir, project, subject, session, inputs):
+        assessor = {}
+        guidchars = 8  # how many characters in the guid?
+        today = str(date.today())
+        proctype = self.proctype
+        procversion = self.procversion
+
+        # Get a unique ID
+        count = 0
+        max_count = 100
+        while count < max_count:
+            count += 1
+            guid = str(uuid4())
+            if True:
+                break
+
+        if count == max_count:
+            logger.error('failed to find unique ID, cannot create assessor!')
+            raise AutoProcessorError()
+
+        # Build the assessor attributes as key/value pairs
+        assr_label = '-x-'.join([
+            project,
+            subject,
+            session,
+            proctype,
+            guid[:guidchars]])
+
+        # Create the assessor
+        logger.info(f'creating session assessor:{assr_label}')
+        assessor = {
+            'PROJECT': project,
+            'SUBJECT': subject,
+            'SESSION': session,
+            'ASSR': assr_label,
+            'QCSTATUS': JOB_PENDING,
+            'PROCTYPE': proctype,
+            'PROCVERSION': procversion,
+            'PROCSTATUS': NEED_INPUTS,
+            'INPUTS': inputs,
+            'MEMREQ': '',
+            'TIMEREQ': '',
+            'JOBDATE': '',
+            'TIMEUSED': '',
+            'MEMUSED': '',
+            'JOBNODE': '',
+        }
+
+        assessor = add_assessor(rootdir, assessor)
+
+        return assessor
 
     def parse_session_pd(self, session, project_data):
         logger.debug(f'parsing session with project data:{session}')

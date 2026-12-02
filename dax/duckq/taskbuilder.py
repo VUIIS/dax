@@ -356,20 +356,22 @@ class TaskBuilder(object):
         except Exception as err:
             raise Exception(f'add task failed:{err}')
 
-        # Update in database and locally
-        # TODO:TBD batch db updates for whole project
+        info['xsitype'] = processor._xsitype
+
+        # Update in database
         if new_proc_status != old_proc_status:
-            self._update_assessor_procstatus(info['ASSR'], new_proc_status)
+            self._update_assessor_procstatus(info, new_proc_status)
             info['PROCSTATUS'] = new_proc_status
 
         if new_qc_status != old_qc_status:
-            self._update_assessor_qcstatus(info['ASSR'], new_qc_status)
+            self._update_assessor_qcstatus(info, new_qc_status)
             info['QCSTATUS'] = new_qc_status
 
         return info
 
     def get_session_assessor(self, project_info, session, processor, inputs):
         assessor = None
+        project = project_info['name']
 
         # Try to match with existing
         assrs = project_info['assessors']
@@ -393,16 +395,23 @@ class TaskBuilder(object):
             # Create the assessor
             subject = self._subject_for_session(project_info, session)
             proctype = processor.proctype
-            procversion = processor.procversion
             logger.debug(f'no match, creating session assessor:{subject=}:{session=}:{proctype=}:{inputs=}')
-            assessor = self.create_session_assessor(
-                project_info['name'],
-                subject,
-                session,
-                proctype,
-                procversion,
-                inputs
-            )
+
+            if self._archive == 'xnat':
+                _, assessor = processor.create_assessor_pd(
+                    project,
+                    subject,
+                    session,
+                    inputs
+                )
+            else:
+                assessor = processor.create_assessor(
+                    self.root_dir,
+                    project,
+                    subject,
+                    session,
+                    inputs
+                )
 
             # Add to currently loaded data
             project_info['assessors'].append(assessor)
@@ -411,57 +420,6 @@ class TaskBuilder(object):
         else:
             return None
 
-    def create_session_assessor(self, project, subject, session, proctype, procversion, inputs):
-        assessor = {}
-        guidchars = 8  # how many characters in the guid?
-        today = str(date.today())
-
-        # Get a unique ID
-        count = 0
-        max_count = 100
-        while count < max_count:
-            count += 1
-            guid = str(uuid4())
-            if True:
-                #print(f'TOƒDO:check for existing:{guid=}')
-                break
-
-        if count == max_count:
-            logger.error('failed to find unique ID, cannot create assessor!')
-            raise AutoProcessorError()
-
-        # Build the assessor attributes as key/value pairs
-        assr_label = '-x-'.join([
-            project,
-            subject,
-            session,
-            proctype,
-            guid[:guidchars]])
-
-        # Create the assessor
-        logger.info(f'creating session assessor:{assr_label}')
-        assessor = {
-            'PROJECT': project,
-            'SUBJECT': subject,
-            'SESSION': session,
-            'ASSR': assr_label,
-            'QCSTATUS': JOB_PENDING,
-            'PROCTYPE': proctype,
-            'PROCVERSION': procversion,
-            'PROCSTATUS': NEED_INPUTS,
-            'INPUTS': inputs,
-            'MEMREQ': '',
-            'TIMEREQ': '',
-            'JOBDATE': '',
-            'TIMEUSED': '',
-            'MEMUSED': '',
-            'JOBNODE': '',
-            'full_path': f'assessors/{project}/{assr_label}'
-        }
-
-        self._add_assessor(assessor)
-
-        return assessor
 
     def _subject_for_session(self, project_info, session):       
         # Get the subject for this session
@@ -469,32 +427,25 @@ class TaskBuilder(object):
         subject = scans[0]['SUBJECT']
         return subject
 
-    def _add_assessor(self, assessor):
-        # Copy so we can edit
-        _assessor = assessor.copy()
-
-        # Encode inputs from dict to string
-        _assessor['INPUTS'] = json.dumps(_assessor['INPUTS'])
-
-        # Save edited assessor
-        if self._archive == 'xnat':
-            pass
-            # TODO: save to XNAT not duckdb
-        else:
-            add_assessor(_assessor)
 
     def _compare_inputs(self, inputs1, inputs2):
         assert type(inputs1) == dict
         assert type(inputs2) == dict
         return inputs1 == inputs2
 
-    def _update_assessor_procstatus(self, id, procstatus):
-        # TODO: set on xnat not duckdb
-        #self._db.update_assessor(id, 'PROCSTATUS', procstatus)
+    def _update_assessor_procstatus(self, info, procstatus):
+        # set on xnat or in tsv files
+        if self._archive == 'xnat':
+            projectinfo.update_procstatus_xnat(info, procstatus)
+        else:
+            projectinfo.update_procstatus_localdir(self._rootdir, info, procstatus)
 
-    def _update_assessor_qcstatus(self, id, qcstatus):
-        # TODO: set on xnat not duckdb
-        #self._db.update_assessor(id, 'QCSTATUS', qcstatus)
+    def _update_assessor_qcstatus(self, info, qcstatus):
+        # set on xnat or in tsv files
+        if self._archive == 'xnat':
+            projectinfo.update_qcstatus_xnat(info, qcstatus)
+        else:
+            projectinfo.update_qcstatus_localdir(self._rootdir, info, qcstatus)
 
     def _set_task(self, task):
         self._db.set_task(task)
