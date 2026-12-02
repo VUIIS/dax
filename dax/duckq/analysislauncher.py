@@ -85,7 +85,7 @@ SINGULARITY_BASEOPTS = (
 )
 
 
-class AnalysisLauncherNoXnat(object):
+class AnalysisLauncher(object):
 
     def __init__(self, rootdir):
         self._rootdir = rootdir
