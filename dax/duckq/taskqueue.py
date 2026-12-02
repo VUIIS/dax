@@ -10,6 +10,17 @@ logger = logging.getLogger('dax')
 class TaskQueue(object):
     def __init__(self, filename):
         self._filename = filename
+        self._initdb()
+
+    def _initdb(self):
+        with duckdb.connect(filename) as con:
+            table_names = (con.sql('SHOW ALL TABLES').df())['name'].tolist()
+
+        if 'taskqueue' not in table_names:
+           self._add_taskqueue()
+
+        if 'analyses' not in table_names:
+           self._add_analyses()
 
     def load_data(self):
         data = {}
@@ -29,6 +40,15 @@ class TaskQueue(object):
 
         with duckdb.connect(filename) as con:
             df = con.sql(f"SELECT * FROM taskqueue").df()
+            df.fillna('')
+        
+        return df
+
+    def load_analyses(self):
+        filename = self._filename
+
+        with duckdb.connect(filename) as con:
+            df = con.sql(f"SELECT * FROM analyses").df()
             df.fillna('')
         
         return df
@@ -70,6 +90,27 @@ class TaskQueue(object):
                 """
             )
 
+    def _add_analyses(self):
+        filename = self._filename
+
+        with duckdb.connect(filename) as con:
+            con.execute("""
+                CREATE TABLE analyses (
+                    ID VARCHAR PRIMARY KEY,
+                    SUBJECTS VARCHAR,
+                    JOBID VARCHAR,
+                    JOBNODE VARCHAR,
+                    JOBSTARTTIME VARCHAR,
+                    JOBENDTIME VARCHAR,
+                    STATUS VARCHAR,
+                    WALLTIME VARCHAR,
+                    MEMREQ VARCHAR,
+                    TIMEUSED VARCHAR,
+                    MEMUSED VARCHAR,
+                    OUTPUT VARCHAR
+                    )
+                """
+            )
 
     def set_task(self, task):
         filename = self._filename
@@ -106,10 +147,98 @@ class TaskQueue(object):
 
         logger.debug(f'task set in duckdb:{task}:{filename}')
 
+     def set_analysis(self, analysis):
+        filename = self._filename
+        logger.debug(f'setting analysis in duckdb:{analysis}:{filename}')
+
+        with duckdb.connect(filename) as con:
+            con.execute("""
+                INSERT OR REPLACE INTO analyses (
+                    ID,
+                    SUBJECTS,
+                    JOBID,
+                    JOBNODE,
+                    JOBSTARTTIME,
+                    JOBENDTIME,
+                    STATUS,
+                    WALLTIME,
+                    MEMREQ,
+                    TIMEUSED,
+                    MEMUSED,
+                    OUTPUT
+                )
+                VALUES
+                (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                [
+                    analysis['ID'],
+                    analysis['SUBJECTS'],
+                    analysis['JOBID'],
+                    analysis['JOBNODE'],
+                    analysis['JOBSTARTTIME'],
+                    analysis['JOBENDTIME'],
+                    analysis['STATUS'],
+                    analysis['WALLTIME'],
+                    analysis['MEMREQ'],
+                    analysis['TIMEUSED'],
+                    analysis['MEMUSED'],
+                    analysis['OUTPUT']
+                ]
+            )
+
+        logger.debug(f'analysis set in duckdb:{analysis}:{filename}')
+
     def update_tasks(self, updates):
         filename = self._filename
         key = 'ASSR'
         table = 'taskqueue'
+
+        # Get all columns not key
+        columns = list(dict.fromkeys(col for record in updates for col in record if col != key))
+        if not columns:
+            logger.debug('empty updates')
+            return
+
+        # Make (columns,present)
+        value_columns = [item for c in columns for item in (c, f"{c}_present")]
+
+        # Build values ? string
+        values_query = ", ".join(
+            "(" + ", ".join("?" for _ in range(1 + 2*len(columns))) + ")"
+            for _ in updates
+        )
+
+        # Generate string of columns to update
+        set_query = ", ".join(
+            f"{c} = CASE WHEN v.{c}_present THEN v.{c} "
+            f"ELSE a.{c} END"
+            for c in columns
+        )
+
+        # Build full query
+        full_query = f"""
+            UPDATE {table} AS a
+            SET {set_query}
+            FROM (VALUES {values_query}) AS v 
+                ({key}, {", ".join(value_columns)})
+            WHERE a.{key} = v.{key}
+        """
+
+        # Get data rows to update
+        data = []
+        for u in updates:
+            data.append(u[key])
+            for c in columns:
+                data.extend([u.get(c), c in u])
+
+        # Apply batch of updates
+        with duckdb.connect(filename) as con:
+            con.execute(full_query, data)
+
+    def update_analyses(self, updates):
+        filename = self._filename
+        key = 'ID'
+        table = 'analyses'
 
         # Get all columns not key
         columns = list(dict.fromkeys(col for record in updates for col in record if col != key))
