@@ -239,6 +239,7 @@ class TaskBuilder(object):
             data = yaml.safe_load(f)
 
         df = pd.DataFrame(data)
+        print(df)
 
         # Rename columns exported from REDCap
         df = df.rename(columns={
@@ -248,10 +249,14 @@ class TaskBuilder(object):
             'processor_args': 'ARGS',
             'processor_file': 'FILE'
         })
+        print(df)
 
         df = df.reindex(columns=['ID', 'PROJECT', 'FILTER', 'ARGS', 'FILE'], fill_value='')
+        print(df)
 
         self._processors = df.astype(str).fillna('')
+
+        print(self._processors)
 
         return self._processors
 
