@@ -62,6 +62,8 @@ def load_localdir(rootdir, project):
 
     # Assessors
     assrs = data['assessors']
+    logger.info(f'assrs loaded {len(assrs)}')
+
     assrs['full_path'] = \
         'projects/' + \
         assrs['PROJECT'] + \
@@ -71,6 +73,8 @@ def load_localdir(rootdir, project):
 
     # Decode inputs
     records = assrs.to_dict('records')
+    logger.info(f'records loaded {len(records)}')
+
     for i, r in enumerate(records):
         inputs = r['INPUTS']
         if isinstance(inputs, str):
@@ -81,6 +85,8 @@ def load_localdir(rootdir, project):
                 continue
 
     records = [x for x in records if x['INPUTS']]
+
+    logger.info(f'records with inputs {len(records)}')
 
     info['assessors'] = records
 

@@ -388,6 +388,8 @@ class AnalysisLauncher(object):
             logger.debug(f'get_inputlist:{project=}')
             info = self.get_info(project=project)
 
+            print(info)
+
             subjects = analysis.get('SUBJECTS', None)
             if not subjects:
                 # Get unique list of subjects from scans
