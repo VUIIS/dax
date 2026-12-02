@@ -10,7 +10,7 @@ logger = logging.getLogger('dax')
 
 
 def _read_tsv(filename):
-    df = pd.read_csv(filename, sep="\t" )
+    df = pd.read_csv(filename, sep="\t" , dtype=str)
     return df
 
 
