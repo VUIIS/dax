@@ -26,9 +26,8 @@ from ..task import NeedInputsException, NoDataException
 from ..XnatUtils import decode_inputs
 from .taskqueue import TaskQueue
 from . import projectinfo
-from .processors_localdir import Processor as ProcessorLocalDir
 from .processors_localdir import load_from_yaml as load_from_yaml_localdir
-from ..processors import load_from_yaml as load_from_yaml_xnat, SgpProcessor
+from ..processors import load_from_yaml as load_from_yaml_xnat
 
 
 logger = logging.getLogger('dax')

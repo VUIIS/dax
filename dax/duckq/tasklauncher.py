@@ -15,8 +15,8 @@ import pandas as pd
 from ..cluster import PBS, cj_subcmd, DAX_SETTINGS, command_found
 from ..lockfiles import lock_flagfile, unlock_flagfile
 from .taskqueue import TaskQueue
-from .processors_localdir import Processor as ProcessorLocalDir, load_from_yaml_localdir
-from ..processors import load_from_yaml, SgpProcessor
+from .processors_localdir import load_from_yaml as load_from_yaml_localdir
+from ..processors import load_from_yaml as load_from_yaml_xnat
 
 
 logger = logging.getLogger('dax')
@@ -375,14 +375,14 @@ class TaskLauncher(object):
 
         # Load the processor
         if self._archive == 'xnat':
-            processor = load_from_yaml(
+            processor = load_from_yaml_xnat(
                 yaml_file,
                 user_inputs=user_inputs,
                 job_template=job_template,
                 singularity_imagedir=imagedir,
             )
         else:
-            processor = load_from_yaml(
+            processor = load_from_yaml_localdir(
                 yaml_file,
                 user_inputs=user_inputs,
                 job_template=job_template,
