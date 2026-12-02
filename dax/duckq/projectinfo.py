@@ -1,6 +1,8 @@
 import logging
 import fcntl
 
+import pandas as pd
+
 from ..rcq.projectinfo import load_project_info
 
 
