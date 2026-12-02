@@ -58,7 +58,8 @@ ANALYSES_COLUMNS = [
     'PROCREPO',
     'INCLUDE', 
     'EXCLUDE',
-    'OUTDEST'
+    'OUTDEST',
+    'INDEST'
 ]
 
 CMDS_TEMPLATE = '''
