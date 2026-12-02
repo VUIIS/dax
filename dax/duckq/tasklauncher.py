@@ -1,4 +1,4 @@
-"""DAX launcher for XNAT with local processors and job queue in .duckdb"""
+"""DAX launcher with job queue in .duckdb"""
 
 import os
 import logging
@@ -14,8 +14,9 @@ import pandas as pd
 
 from ..cluster import PBS, cj_subcmd, DAX_SETTINGS, command_found
 from ..lockfiles import lock_flagfile, unlock_flagfile
-#from .processors_noxnat import ProcessorNoXnat, load_from_yaml_noxnat
-from .taskdatabase import TaskDatabase
+from .taskqueue import TaskQueue
+from .processors_localdir import Processor as ProcessorLocalDir, load_from_yaml_localdir
+# TODO: xnat processors?
 
 
 logger = logging.getLogger('dax')
@@ -43,23 +44,31 @@ class TaskLauncher(object):
     # Launches tasks on cluster and tracks updates
 
     def __init__(self, rootdir, qlimit=10, plimit=10, perlimit=25, launch_enabled=True, update_enabled=True):
-        self._resdir = resdir
-        #db_file
-        #self._db = TaskDatabase(dbfile)
-        #self._singularitys_dir = f'{rootdir}/singularitys'
-        #self._yamldir = f'{rootdir}/processors'
-        #self._flags_dir = f'{rootdir}/flagfiles'
-        #self._templates_dir = f'{rootdir}/templates'
+        self._resdir = None
+        self._archive = 'localdir' # or xnat
+        self._dbfile = f'{rootdir}/db/dax.duckdb'
+        self._singularitys_dir = f'{rootdir}/singularitys'
+        self._yamldir = f'{rootdir}/processors'
+        self._flags_dir = f'{rootdir}/flagfiles'
+        self._templates_dir = f'{rootdir}/templates'
         self._perlimit = perlimit
         self._qlimit = qlimit
         self._plimit = plimit
         self._launch_enabled = launch_enabled
         self._update_enabled = update_enabled
+        self.load_main_settings(f'{rootdir}/settings/main.yaml')
+        self._db = TaskQueue(self._dbfile)
 
-    def apply_settings(self, filename):
+    def load_main_settings(self, filename):
         # Load settings from yaml file
         with open(filename, 'r', encoding='utf-8') as f:
             data = yaml.safe_load(f)
+
+        #self._resdir = data['resdir']
+        #self._singularitys_dir = f'{rootdir}/singularitys'
+        #self._yamldir = f'{rootdir}/processors'
+        #self._flags_dir = f'{rootdir}/flagfiles'
+        #self._templates_dir = f'{rootdir}/templates'
 
         if 'qlimit' in data:
             self._qlimit = data['qlimit']
