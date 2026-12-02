@@ -37,6 +37,8 @@ def load_from_yaml(
     :param filepath: path to yaml file
     :return: processor
     """
+    logger.debug(f'yaml_doc:{filepath}')
+
     yaml_obj = yaml_doc.YamlDoc().from_file(filepath)
 
     # Load file based on yaml version and data type
@@ -46,6 +48,11 @@ def load_from_yaml(
         return SgpProcessor(filepath, user_inputs, singularity_imagedir, job_template)
     elif yaml_obj.contents.get('procyamlversion', '') == '3.0.0-dev.0':
         logger.debug('load as session assessor')
+        print(filepath)
+        print(user_inputs)
+        print(singularity_imagedir)
+        print(job_template)
+        print('getting a processor')
         return Processor(filepath, user_inputs, singularity_imagedir, job_template)
     else:
         raise Exception('failed to load from yaml, invalid file')
@@ -111,6 +118,7 @@ class Processor(object):
         self.name = self.proctype  # launcher.py still uses "name"
 
         # Load the yaml
+        logger.debug(f'reading yaml file:{yaml_file}')
         self._read_yaml(yaml_file)
 
     def _edit_inputs(self):

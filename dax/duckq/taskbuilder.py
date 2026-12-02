@@ -185,12 +185,15 @@ class TaskBuilder(object):
     def _build_processor(self, filepath, user_inputs, info, include_filters, custom=False, only_session=None, only_subject=None):
         # Get lists of subjects/sessions for filtering
         results = []
+        processor = None
 
         try:
             if self._archive == 'xnat':
+                logger.debug(f'loading processor xnat:{filepath}')
                 processor = load_from_yaml_xnat(filepath, user_inputs=user_inputs)
             else:
                 # assumer localdir
+                logger.debug(f'loading processor localdir:{filepath}')
                 processor = load_from_yaml_localdir(filepath, user_inputs=user_inputs)
         except Exception as err:
             logger.warn(f'failed to load, cannot build:{filepath}:{err}')
