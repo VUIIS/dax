@@ -4,6 +4,7 @@ import fcntl
 import pandas as pd
 
 from ..rcq.projectinfo import load_project_info
+from ..XnatUtils import decode_inputs
 
 
 logger = logging.getLogger('dax')

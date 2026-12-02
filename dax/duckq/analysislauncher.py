@@ -12,7 +12,6 @@ from ..cluster import PBS
 from ..lockfiles import lock_flagfile, unlock_flagfile
 from ..utilities import parse_list
 from .taskqueue import TaskQueue
-from ..XnatUtils import decode_inputs
 from . import projectinfo
 
 
