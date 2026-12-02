@@ -418,7 +418,7 @@ class AnalysisLauncher(object):
         scans = [x for x in info['scans'] if x['SESSION'] == session]
 
         for scan_spec in spec.get('scans', []):
-            logger.debug(f'get_session_inputs:{scan_spec=}')
+            logger.debug(f'{session}:get_session_inputs:{scan_spec=}')
 
             # Get list of resources to download from this scan
             resources = scan_spec.get('resources', [])
@@ -532,23 +532,24 @@ class AnalysisLauncher(object):
                         ))
 
         # Get the assessors for this session
+        logger.debug(f'{session}:{len(info["assessors"])} total project assessors')
         assessors = [x for x in info['assessors'] if x['SESSION'] == session]
 
         # Filter to only complete assessors
-        logger.debug(f'found {len(assessors)} total assessors, filtering')
+        logger.debug(f'{session}:found {len(assessors)} total assessors, filtering')
         assessors = [x for x in assessors if x['PROCSTATUS'] == 'COMPLETE']
-        logger.debug(f'found {len(assessors)} complete assessors')
+        logger.debug(f'{session}:found {len(assessors)} complete assessors')
 
         for assr_spec in spec.get('assessors', []):
-            logger.debug(f'get_session_inputs:{assr_spec=}')
+            logger.debug(f'{session}:get_session_inputs:{assr_spec=}')
 
             assr_types = parse_list(assr_spec['types'])
-            logger.debug(f'get_session_inputs:{assr_types=}')
+            logger.debug(f'{session}:get_session_inputs:{assr_types=}')
 
             for assr in [x for x in assessors if x['PROCTYPE'] in assr_types]:
                 assrlabel = assr["ASSR"]
 
-                logger.debug(f'get_session_inputs:{assr=}')
+                logger.debug(f'{session}:get_session_inputs:{assr=}')
 
                 for res_spec in assr_spec['resources']:
 
@@ -715,7 +716,7 @@ class AnalysisLauncher(object):
 
             # Append inputs for this spec
             for sess in sessions:
-                logger.debug(f'get_subject_inputs:{sess=}')
+                logger.debug(f'get_session_inputs:{sess=}')
                 inputs += self.get_session_inputs(
                     sess_spec,
                     info,
