@@ -99,7 +99,12 @@ class TaskBuilder(object):
 
         for p in projects:
             logger.debug(f'update:{p=}')
-            results.extend(self.update(p, only_session=only_session))
+            try:
+                r = self.update(p, only_session=only_session)
+            except Exception as err:
+                logger.info(f'failed to build project:{p}:{err}')
+
+            results.extend(r)
 
         return results
 
@@ -117,7 +122,11 @@ class TaskBuilder(object):
             logger.debug(f'no processing protocols found:{project}')
             return results
 
+        logger.debug(f'loaded {len(protocols)} protocols:{project}')
+
         info = self._project_info(project)
+
+        logger.debug(f'project loaded, iterating protocols:{project}')
 
         # Iterate processing protocols
         for i, row in enumerate(protocols):
@@ -239,7 +248,8 @@ class TaskBuilder(object):
             data = yaml.safe_load(f)
 
         df = pd.DataFrame(data)
-        print(df)
+        
+        logger.debug(f'loaded {len(df)} processor records')
 
         # Rename columns exported from REDCap
         df = df.rename(columns={
@@ -249,14 +259,10 @@ class TaskBuilder(object):
             'processor_args': 'ARGS',
             'processor_file': 'FILE'
         })
-        print(df)
 
         df = df.reindex(columns=['ID', 'PROJECT', 'FILTER', 'ARGS', 'FILE'], fill_value='')
-        print(df)
 
         self._processors = df.astype(str).fillna('')
-
-        print(self._processors)
 
         return self._processors
 
