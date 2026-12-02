@@ -1,8 +1,8 @@
-""" Task Builder for DAX without XNAT, builds using duckdb data and local filesystem. 
+""" Task Builder for DAX using duckdb data with either archive in localdir or xnat. 
 
-Creates assessor with input artefacts in duckdb. 
+Creates assessor with input artefacts.
 
-Stops at NEEDS_RUN, ready for launch.
+Stops at NEEDS_RUN, ready for launch by launcher.
 
 If any required files are missing, raises NEED_INPUTS.
 
@@ -24,8 +24,10 @@ from ..task import JOB_PENDING, JOB_RUNNING
 from ..task import NEED_INPUTS, NEED_TO_RUN, NO_DATA, RERUN, REPROC_RES_SKIP_LIST
 from ..task import NeedInputsException, NoDataException
 from ..XnatUtils import decode_inputs
-#from .processors_noxnat import ProcessorNoXnat, load_from_yaml_noxnat
-from .taskdatabase import TaskDatabase
+from .taskqueue import TaskQueue
+from . import projectinfo
+from .processors_localdir import Processor as ProcessorLocalDir, load_from_yaml_localdir
+from ..processors import load_from_yaml, SgpProcessor
 
 
 logger = logging.getLogger('dax')
@@ -37,12 +39,23 @@ logger = logging.getLogger('dax')
 class TaskBuilder(object):
     # Builds tasks and adds to queue
 
-    def __init__(self, xnat, processors_dir, db_file, create_enabled=True, build_enabled=True):
-        self._db = TaskDatabase(dbfile)
+    def __init__(self, root_dir, create_enabled=True, build_enabled=True):
+        self._rootdir = root_dir
+        self._archive = 'localdir'
+        self._dbfile = f'{rootdir}/db/dax/dax.duckdb'
+        self.load_main_settings(f'{rootdir}/settings/main.yaml')
+        self._db = TaskQueue(self._dbfile)
+        self._processors = self.load_processors()
         self._build_projects = self.projects_with_processing()
         self._create_enabled = create_enabled
         self._build_enabled = build_enabled
-        self._processors = self.load_processors(processors_dir)
+
+    def load_main_settings(self, filename):
+        # Load settings from yaml file
+        with open(filename, 'r', encoding='utf-8') as f:
+            data = yaml.safe_load(f)
+
+        self._archive = data.get('archive', self._archive)
 
     def disable_create(self):
         self._create_enabled = False
@@ -58,57 +71,12 @@ class TaskBuilder(object):
 
     def _project_info(self, project):
         '''Extract project info from data'''
-        info = {}
-
-
-        # TODO: load from XNAT scans, assessors
-
-        # Scans
-        #scans = self._data['scans']
-        #scans = scans[scans.PROJECT == project]
-        #scans['full_path'] = \
-        #    'projects/' + \
-        #    scans['PROJECT'].astype(str) + \
-        #    '/SCANS/' + \
-        #    scans['SUBJECT'].astype(str) + '/' + \
-        #    scans['SESSION'].astype(str) + '/' + \
-        #    scans['SCANID'].astype(str) + '-x-' + \
-        #    scans['SCANTYPE'].astype(str) + '-x-' + \
-        #    scans['DESCRIP'].astype(str)
-
-        # Convert to list of dicts instead of df
-        #info['scans'] = scans.to_dict('records')
-
-        # Assessors
-        #_assrs = self._data['assessors']
-        #_assrs['full_path'] = \
-        #    'projects/' + \
-        #    _assrs['PROJECT'] + \
-        #    '/ASSESSORS/' + \
-        #    _assrs['SUBJECT'] + '/' + \
-        #    _assrs['ASSR']
-
-        # Decode inputs
-        #records = _assrs[_assrs.PROJECT == project].to_dict('records')
-        #for i, r in enumerate(records):
-        #    inputs = r['INPUTS']
-        #    if isinstance(inputs, str):
-        #        try:
-        #            records[i]['INPUTS'] = decode_inputs(inputs)
-        #        except Exception as err:
-        #            records[i]['INPUTS'] = {}
-        #            continue
-
-        #records = [x for x in records if x['INPUTS']]
-
-        #info['assessors'] = records
-
-        # Quick access information
-        #info['all_sessions'] = list(set([x['SESSION'] for x in info['scans']]))
-        #info['all_subjects'] = list(set([x['SUBJECT'] for x in info['scans']]))
-        info['name'] = project
-
-        return info
+        if self._archive == 'xnat':
+            # archive is on xnat
+            return projectinfo.load_xnat(project)
+        else:
+            # assume 'localdir'
+            return projectinfo.load_localdir(self._rootdir, project)
 
     def _project_protocols(self, project):
         protocols = []
@@ -207,10 +175,14 @@ class TaskBuilder(object):
         results = []
 
         try:
-            processor = load_from_yaml_noxnat(
-                filepath,
-                user_inputs=user_inputs,
-                job_template='~/job_template.txt')
+            if self._archive == 'xnat':
+                processor = load_from_yaml()
+            else:
+                # assumer localdir
+                processor = load_from_yaml_localdir(
+                    filepath,
+                    user_inputs=user_inputs,
+                    job_template='~/job_template.txt')
         except Exception as err:
             logger.warn(f'failed to load, cannot build:{filepath}:{err}')
             return results
@@ -257,26 +229,14 @@ class TaskBuilder(object):
 
         return projects
 
-    def load_processors(self, processors_dir):
-        
-        return processors
-
-    def set_processors(self, yamlfile):
-        # TODO: load xnat format from exported yaml
-
+    def load_processors(self):
+        yamlfile = f'{self._rootdir}/settings/processors.yaml'
 
         # Load processors from yaml file
         with open(yamlfile, 'r', encoding='utf-8') as f:
             data = yaml.safe_load(f)
 
-        # Append to processing
-        self._processors = pd.concat([
-            self._processors, 
-            pd.DataFrame(data)
-        ]).astype(str).fillna('')
-
-        # Reset build projects
-        self._build_projects = self.projects_with_processing()
+        self._processors = pd.DataFrame(data).astype(str).fillna('')
 
     def _load_protocols(self, project):
         protocols = []
@@ -520,8 +480,11 @@ class TaskBuilder(object):
         _assessor['INPUTS'] = json.dumps(_assessor['INPUTS'])
 
         # Save edited assessor
-        # TODO: save to XNAT not duckdb
-        #self._db.add_assessor(_assessor)
+        if self._archive == 'xnat':
+            pass
+            # TODO: save to XNAT not duckdb
+        else:
+            add_assessor(_assessor)
 
     def _compare_inputs(self, inputs1, inputs2):
         assert type(inputs1) == dict
