@@ -31,6 +31,7 @@ def _tsvdir(rootdir, project):
 
 
 def load_xnat(project):
+    info = {}
 
     with get_interface() as xnat:
         info = load_project_info(xnat, project)
