@@ -13,6 +13,8 @@ class TaskQueue(object):
         self._initdb()
 
     def _initdb(self):
+        filename = self._filename
+
         with duckdb.connect(filename) as con:
             table_names = (con.sql('SHOW ALL TABLES').df())['name'].tolist()
 
