@@ -42,7 +42,7 @@ class TaskBuilder(object):
     def __init__(self, rootdir, create_enabled=True, build_enabled=True):
         self._rootdir = rootdir
         self._archive = 'localdir'
-        self._dbfile = f'{rootdir}/db/dax/dax.duckdb'
+        self._dbfile = f'{rootdir}/db/dax.duckdb'
         self.load_main_settings(f'{rootdir}/settings/main.yaml')
         self._db = TaskQueue(self._dbfile)
         self._processors = self.load_processors()
