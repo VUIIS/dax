@@ -26,8 +26,9 @@ from ..task import NeedInputsException, NoDataException
 from ..XnatUtils import decode_inputs
 from .taskqueue import TaskQueue
 from . import projectinfo
-from .processors_localdir import Processor as ProcessorLocalDir, load_from_yaml_localdir
-from ..processors import load_from_yaml, SgpProcessor
+from .processors_localdir import Processor as ProcessorLocalDir
+from .processors_localdir import load_from_yaml as load_from_yaml_localdir
+from ..processors import load_from_yaml as load_from_yaml_xnat, SgpProcessor
 
 
 logger = logging.getLogger('dax')
@@ -176,13 +177,10 @@ class TaskBuilder(object):
 
         try:
             if self._archive == 'xnat':
-                processor = load_from_yaml()
+                processor = load_from_yaml_xnat(filepath, user_inputs=user_inputs)
             else:
                 # assumer localdir
-                processor = load_from_yaml_localdir(
-                    filepath,
-                    user_inputs=user_inputs,
-                    job_template='~/job_template.txt')
+                processor = load_from_yaml_localdir(filepath, user_inputs=user_inputs)
         except Exception as err:
             logger.warn(f'failed to load, cannot build:{filepath}:{err}')
             return results

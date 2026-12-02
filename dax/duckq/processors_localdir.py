@@ -26,7 +26,7 @@ from ..task import (
 logger = logging.getLogger('dax')
 
 
-def load_from_yaml_localdir(
+def load_from_yaml(
     filepath,
     user_inputs=None,
     singularity_imagedir=None,

@@ -16,7 +16,7 @@ from ..cluster import PBS, cj_subcmd, DAX_SETTINGS, command_found
 from ..lockfiles import lock_flagfile, unlock_flagfile
 from .taskqueue import TaskQueue
 from .processors_localdir import Processor as ProcessorLocalDir, load_from_yaml_localdir
-# TODO: xnat processors?
+from ..processors import load_from_yaml, SgpProcessor
 
 
 logger = logging.getLogger('dax')
@@ -58,6 +58,14 @@ class TaskLauncher(object):
         self._update_enabled = update_enabled
         self.load_main_settings(f'{rootdir}/settings/main.yaml')
         self._db = TaskQueue(self._dbfile)
+
+        if self._archive == 'xnat':
+            with get_interface() as xnat:
+                self._xnat_host = xnat.host
+                self._xnat_user = xnat.user
+        else:
+            self._xnat_host = 'NO_XNAT'
+            self._xnat_user = 'NO_XNAT'
 
     def load_main_settings(self, filename):
         # Load settings from yaml file
@@ -361,6 +369,28 @@ class TaskLauncher(object):
         _filename = f'{self._task_dir(task)}/JOB_FAILED.txt'
         return os.path.exists(_filename)
 
+    def _load_processor(self, yaml_file, user_inputs, job_template)
+        processor = None
+        imagedir = self._singularitys_dir
+
+        # Load the processor
+        if self._archive == 'xnat':
+            processor = load_from_yaml(
+                yaml_file,
+                user_inputs=user_inputs,
+                job_template=job_template,
+                singularity_imagedir=imagedir,
+            )
+        else:
+            processor = load_from_yaml(
+                yaml_file,
+                user_inputs=user_inputs,
+                job_template=job_template,
+                singularity_imagedir=imagedir,
+            )
+
+        return processor
+
     def launch_task(self, task):
         """Launch task as SLURM Job, write batch and submit. Return job id."""
         assr = task['ASSR']
@@ -371,19 +401,16 @@ class TaskLauncher(object):
         var2val = json.loads(task['VAR2VAL'].replace('\\\\', '\\'), strict=False)
         yaml_file = task['YAMLFILE']
         user_inputs = json.loads(task['USERINPUTS'] or 'null', strict=False)
-        #TODO: imagedir = self._singularitys_dir
-        #TODO: job_template = f'{self._templates_dir}/job_template_noxnat.txt'
+        job_template = f'{self._templates_dir}/job_template.txt'
         batch_file = f'{outdir}/PBS/{assr}.slurm'
         outlog = f'{outdir}/OUTLOG/{assr}.txt'
         jobdir = f'/tmp/{assr}'
         spec_file = f'{outdir}/PROCESSOR/{assr}.txt'
 
-        # Load the processor
-        processor = load_from_yaml(
+        processor = self._load_processor(
             yaml_file,
-            user_inputs=user_inputs,
-            job_template=job_template,
-            singularity_imagedir=imagedir,
+            user_inputs,
+            job_template
         )
 
         # Build the command text
@@ -392,8 +419,8 @@ class TaskLauncher(object):
             inputlist,
             jobdir,
             outdir,
-            self._xnat.host,
-            self._xnat.user)
+            self._xnat_host,
+            self._xnat_user)
 
         # Write the script
         logger.debug(f'writing batch file:{batch_file}')
@@ -408,7 +435,7 @@ class TaskLauncher(object):
             email=None,
             email_options='FAIL',
             job_template=job_template,
-            xnat_host=self._xnat.host
+            xnat_host=self._xnat_host
         )
 
         # Save to file
