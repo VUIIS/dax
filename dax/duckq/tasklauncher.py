@@ -369,7 +369,7 @@ class TaskLauncher(object):
         _filename = f'{self._task_dir(task)}/JOB_FAILED.txt'
         return os.path.exists(_filename)
 
-    def _load_processor(self, yaml_file, user_inputs, job_template)
+    def _load_processor(self, yaml_file, user_inputs, job_template):
         processor = None
         imagedir = self._singularitys_dir
 
