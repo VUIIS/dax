@@ -951,6 +951,15 @@ class AnalysisLauncher(object):
             maincmd=maincmd
         )
 
+        if 'INDEST' in analysis and analysis['INDEST']:
+            # Link input to destination
+            logger.info(f'linking input to destination:{dstdir}')
+            cmd = f'''
+            INDIR={dstdir}/INPUTS
+            ''' + cmd
+        else:
+            logger.info('not linking input to destination')
+
         if 'OUTDEST' in analysis and analysis['OUTDEST']:
             # Link output to destination
             logger.info(f'linking output to destination:{dstdir}')
