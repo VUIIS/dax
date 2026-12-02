@@ -147,7 +147,7 @@ class TaskQueue(object):
 
         logger.debug(f'task set in duckdb:{task}:{filename}')
 
-     def set_analysis(self, analysis):
+    def set_analysis(self, analysis):
         filename = self._filename
         logger.debug(f'setting analysis in duckdb:{analysis}:{filename}')
 
