@@ -249,7 +249,9 @@ class TaskBuilder(object):
             'processor_file': 'FILE'
         })
 
-        self._processors = pd.DataFrame(df).astype(str).fillna('')
+        df = df[['ID', 'PROJECT', 'FILTER', 'ARGS', 'FILE']]
+
+        self._processors = df.astype(str).fillna('')
 
         return self._processors
 
