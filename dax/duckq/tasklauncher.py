@@ -401,7 +401,7 @@ class TaskLauncher(object):
         var2val = json.loads(task['VAR2VAL'].replace('\\\\', '\\'), strict=False)
         yaml_file = task['YAMLFILE']
         user_inputs = json.loads(task['USERINPUTS'] or 'null', strict=False)
-        job_template = f'{self._templates_dir}/job_template.txt'
+        job_template = f'{self._templates_dir}/job_template_localdir.txt'
         batch_file = f'{outdir}/PBS/{assr}.slurm'
         outlog = f'{outdir}/OUTLOG/{assr}.txt'
         jobdir = f'/tmp/{assr}'
