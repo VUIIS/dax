@@ -91,7 +91,7 @@ class AnalysisLauncher(object):
         self._rootdir = rootdir
         self._dbfile = f'{rootdir}/db/dax.duckdb'
         self._settings = f'{rootdir}/settings/analyses.yaml'
-        self._job_template = f'{rootdir}/templates/project_job_template_noxnat.txt'
+        self._job_template = f'{rootdir}/templates/project_job_template_localdir.txt'
         self._projects_dir = f'{rootdir}/projects'
         self._db = TaskQueue(self._dbfile)
         self._flags_dir = f'{rootdir}/flagfiles'
@@ -914,7 +914,7 @@ class AnalysisLauncher(object):
             email=None,
             email_options='FAIL',
             job_template=self._job_template,
-            xnat_host='NOXNAT'
+            xnat_host='localdir'
         )
 
         # Save to file

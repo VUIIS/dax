@@ -43,10 +43,10 @@ def load_from_yaml(
     if yaml_obj.contents.get('inputs').get('xnat').get('sessions', False):
         logger.debug('load as subject assessor sgp')
         # This must be a subjgenproc
-        return SgpProcessorNoXnat(filepath, user_inputs, singularity_imagedir, job_template)
+        return SgpProcessor(filepath, user_inputs, singularity_imagedir, job_template)
     elif yaml_obj.contents.get('procyamlversion', '') == '3.0.0-dev.0':
         logger.debug('load as session assessor')
-        return ProcessorNoXnat(filepath, user_inputs, singularity_imagedir, job_template)
+        return Processor(filepath, user_inputs, singularity_imagedir, job_template)
     else:
         raise Exception('failed to load from yaml, invalid file')
 
