@@ -22,7 +22,8 @@ def delete_assessors_localdir(rootdir, project, proctype):
                 (df['PROCTYPE'] == proctype)
             ]
             if len(matches) == 0:
-                raise Exception('no assessors found to be deleted')
+                print('no assessors found to be deleted')
+                return
 
             print(f'deleting:{len(matches)} of {len(df)}')
   
