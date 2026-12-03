@@ -13,12 +13,18 @@ def delete_assessors_localdir(rootdir, project, proctype):
 
         try:
             df = pd.read_csv(filepath, sep="\t", dtype=str)
+
+            print(df.value_counts(subset=['PROJECT', 'PROCTYPE']))
+
+            print(f'finding matches for {project=} and {proctype=}')
             matches = df.loc[
                 (df['PROJECT'] == project) &
                 (df['PROCTYPE'] == proctype)
             ]
             if len(matches) > 0:
                 raise Exception('no assessors found to be deleted')
+
+            print(f'deleting:{len(matches)}')
   
             # Delete matching
             df = df[~(
