@@ -6,6 +6,7 @@ import copy
 import itertools
 import json
 from datetime import date
+from uuid import uuid4
 
 from .. import yaml_doc
 from ..processors_v3 import validate_yaml_filename, parse_proctype, parse_procversion, SINGULARITY_BASEOPTS
