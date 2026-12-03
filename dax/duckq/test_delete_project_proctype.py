@@ -1,6 +1,8 @@
 import os, sys
 import fcntl
 
+import pandas as pd
+
 
 def delete_assessors_localdir(rootdir, project, proctype):
     filepath = f'{rootdir}/projects/{project}/DAX/assessors.tsv'
@@ -10,7 +12,7 @@ def delete_assessors_localdir(rootdir, project, proctype):
         fcntl.flock(lock_file, fcntl.LOCK_EX)
 
         try:
-            df = read_csv(filepath, sep="\t", dtype=str)
+            df = pd.read_csv(filepath, sep="\t", dtype=str)
             matches = df.loc[
                 (df['PROJECT'] == project) &
                 (df['PROCTYPE'] == proctype)
