@@ -5,7 +5,7 @@ import json
 import pandas as pd
 
 from ..rcq.projectinfo import load_project_info
-from ..XnatUtils import decode_inputs
+from ..XnatUtils import decode_inputs, get_interface
 
 
 logger = logging.getLogger('dax')

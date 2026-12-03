@@ -17,7 +17,7 @@ from ..lockfiles import lock_flagfile, unlock_flagfile
 from .taskqueue import TaskQueue
 from .processors_localdir import load_from_yaml as load_from_yaml_localdir
 from ..processors import load_from_yaml as load_from_yaml_xnat
-
+from ..XnatUtils import get_interface
 
 logger = logging.getLogger('dax')
 
