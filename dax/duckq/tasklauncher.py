@@ -369,7 +369,7 @@ class TaskLauncher(object):
         self._db.update_tasks(updates)
 
     def update(self, projects=None):
-        """Update all tasks in taskqueue of projects_redcap."""
+        """Update all tasks in taskqueue"""
 
         # Try to lock
         os.makedirs(self._flags_dir, exist_ok=True)

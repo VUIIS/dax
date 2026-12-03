@@ -1,4 +1,4 @@
-""" Task Builder for DAX using duckdb data with either archive in localdir or xnat. 
+""" Task Builder for DAX using duckdb data with archive in localdir or xnat. 
 
 Creates assessor with input artefacts.
 
