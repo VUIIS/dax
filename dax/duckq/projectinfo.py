@@ -134,14 +134,17 @@ def add_assessor_localdir(rootdir, info):
                 logger.error('add assessor failed, found existing PROCTYPE/INPUTS')
                 return
    
-            # Append row
+            # Append
             _assr = _assessor['ASSR']
-            logger.debug(f'appending row:{_assr}:{filepath}')
-            with open(filepath, "a") as f:
-                # Write single row to end of file
-                pd.DataFrame([_assessor], columns=df.columns).to_csv(f, sep="\t", index=False, header=False)
+            logger.debug(f'appending:{_assr}:{filepath}')
+            df = pd.concat([
+                df,
+                pd.DataFrame([_assessor])
+            ])
 
-            logger.debug(f'finished appending row:{_assr}:{filepath}')
+            # Write file
+            df.to_csv(filepath, sep="\t", index=False)
+            logger.debug(f'finished appending:{_assr}:{filepath}')
         finally:
             # release file lock
             fcntl.flock(lock_file, fcntl.LOCK_UN)
