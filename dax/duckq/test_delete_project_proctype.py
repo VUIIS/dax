@@ -24,13 +24,15 @@ def delete_assessors_localdir(rootdir, project, proctype):
             if len(matches) == 0:
                 raise Exception('no assessors found to be deleted')
 
-            print(f'deleting:{len(matches)}')
+            print(f'deleting:{len(matches)} of {len(df)}')
   
             # Delete matching
-            df = df[~(
+            df = df.loc[~(
                 (df['PROJECT'] == project) &
                 (df['PROCTYPE'] == proctype)
             )]
+
+            print(f'saving:{len(df)}')
 
             # Write to file
             with open(filepath, "a") as f:
