@@ -15,9 +15,11 @@ import pandas as pd
 from ..cluster import PBS, cj_subcmd, DAX_SETTINGS, command_found
 from ..lockfiles import lock_flagfile, unlock_flagfile
 from .taskqueue import TaskQueue
+from . import projectinfo
 from .processors_localdir import load_from_yaml as load_from_yaml_localdir
 from ..processors import load_from_yaml as load_from_yaml_xnat
 from ..XnatUtils import get_interface
+
 
 logger = logging.getLogger('dax')
 
@@ -43,8 +45,9 @@ COMPLETED_STATUSES = [
 class TaskLauncher(object):
     # Launches tasks on cluster and tracks updates
 
-    def __init__(self, rootdir, qlimit=10, plimit=10, perlimit=25, launch_enabled=True, update_enabled=True):
+    def __init__(self, rootdir, qlimit=10, plimit=10, perlimit=25, launch_enabled=True, update_enabled=True, finish_enabled=True):
         self._resdir = None
+        self._rootdir = rootdir
         self._archive = 'localdir' # or xnat
         self._dbfile = f'{rootdir}/db/dax.duckdb'
         self._singularitys_dir = f'{rootdir}/singularitys'
@@ -56,6 +59,7 @@ class TaskLauncher(object):
         self._plimit = plimit
         self._launch_enabled = launch_enabled
         self._update_enabled = update_enabled
+        self._finish_enabled = finish_enabled
         self.load_main_settings(f'{rootdir}/settings/main.yaml')
         self._db = TaskQueue(self._dbfile)
 
@@ -192,6 +196,73 @@ class TaskLauncher(object):
             except Exception as err:
                 logger.error(f'error while applying task updates:{err}')
 
+    def _archive_done(self, projects=None):
+        """Move done tasks (complete or job_failed) to assessors"""
+        updates = []
+        records = self._load_queue(projects=projects)
+        done_list = [x for x in records if x['PROCSTATUS'] in DONE_STATUSES]
+
+        if not done_list:
+            logger.debug('no done tasks to archive')
+            return
+
+        logger.info(f'{len(done_list)} of {len(records)}:tasks ready to archive')
+        logger.debug(done_list)
+
+        # Finish done tasks
+        c = 0
+        for i, t in enumerate(done_list):
+            assr = t['ASSR']
+            try:
+                logger.debug(f'archiving task:{assr}')
+                self._archive_task(t)
+                c+=1
+                logger.info(f'{c}:{assr}:archived successfully')
+            except Exception as err:
+                logger.error(f'failed to archive, skipping:{assr}:{err}')
+                continue
+
+        logger.info(f'{c}:tasks archived successfully')
+
+    def _archive_task(self, task):
+        proj = task['PROJECT']
+        assr = task['ASSR']
+
+        # Copy results from taskqueue record to assessor record
+        try:
+            updates = {
+                'PROCSTATUS': task['PROCSTATUS'],
+                'QCSTATUS': 'Needs QA',
+                'JOBNODE': task['JOBNODE'],
+                'JOBSTARTTIME': task['JOBSTART'],
+                'JOBENDTIME': task['JOBEND'],
+                'TIMEREQ': task['WALLTIME'],
+                'MEMREQ': task['MEMREQ'],
+                'TIMEUSED': task['TIMEUSED'],
+                'MEMUSED': task['MEMUSED'],
+                'YAMLFILE': task['YAMLFILE'],
+                'USERINPUTS': task['USERINPUTS']
+            }
+            projectinfo.update_assessor_localdir(
+                self._rootdir,
+                proj,
+                assr, 
+                updates
+            )
+        except Exception as err:
+            logger.error(f'failed to apply task updates to assessor:{assr}:{err}')
+            return
+
+        try:
+            # Set record in taskqueue to DELETEME?
+            self._apply_updates_task([{
+                'ASSR': assr,
+                'PROCSTATUS': 'DELETEME'
+            }])
+        except Exception as err:
+            logger.error(f'failed to archive task:{assr}:{err}')
+            return
+
     def _launch(self, projects=None):
         q_limit = self._qlimit
         p_limit = self._plimit
@@ -315,6 +386,10 @@ class TaskLauncher(object):
             # Launch
             if self._launch_enabled:
                 self._launch(projects=projects)
+
+            if self._finish_enabled:
+                # Archive finished tasks
+                self._archive_done(projects=projects)
 
             logger.info('update:DONE!')
 

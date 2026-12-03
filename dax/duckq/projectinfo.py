@@ -165,7 +165,7 @@ def update_procstatus_localdir(rootdir, info, procstatus):
 
             # Set value
             df.loc[
-                (df['PROJECT'] == info['PROJECT']) & (df['ASSR'] == info['ASSR']), 
+                (df['ASSR'] == info['ASSR']), 
                 'PROCSTATUS'
             ] = procstatus
 
@@ -191,9 +191,31 @@ def update_qcstatus_localdir(rootdir, assessor, qcstatus):
 
             # Set value
             df.loc[
-                (df['PROJECT'] == info['PROJECT']) & (df['ASSR'] == info['ASSR']), 
+                (df['ASSR'] == info['ASSR']), 
                 'QCSTATUS'
             ] = qcstatus
+
+            # Write file
+            df.to_csv(filepath, sep="\t", index=False)
+        finally:
+            # release file lock
+            fcntl.flock(lock_file, fcntl.LOCK_UN)
+
+
+def update_assessor_localdir(rootdir, project, assessor, updates):
+    dirpath = _tsvdir(rootdir, project)
+    filepath = f'{dirpath}/assessors.tsv'
+
+    with open(filepath+".lock", "w", newline="") as lock_file:
+        # Exclusive lock on lock file
+        fcntl.flock(lock_file, fcntl.LOCK_EX)
+
+        try:
+            # Read file
+            df = pd.read_csv(filepath, sep="\t", dtype=str)
+
+            for k, v in updates.items():
+                df.loc[df.ASSR == assessor, k] = v
 
             # Write file
             df.to_csv(filepath, sep="\t", index=False)
