@@ -629,6 +629,9 @@ class TaskLauncher(object):
     def disable_launch(self):
         self._launch_enabled = False
 
+    def disable_finish(self):
+        self._finish_enabled = False
+
     def disable_update(self):
         self._update_enabled = False
 
