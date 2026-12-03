@@ -67,18 +67,25 @@ class TaskLauncher(object):
                 self._xnat_host = xnat.host
                 self._xnat_user = xnat.user
         else:
-            self._xnat_host = 'NO_XNAT'
-            self._xnat_user = 'NO_XNAT'
+            self._xnat_host = 'localdir'
+            self._xnat_user = 'localdir'
 
     def load_main_settings(self, filename):
         # Load settings from yaml file
         with open(filename, 'r', encoding='utf-8') as f:
             data = yaml.safe_load(f)
 
-        #self._singularitys_dir = f'{rootdir}/singularitys'
-        #self._yamldir = f'{rootdir}/processors'
-        #self._flags_dir = f'{rootdir}/flagfiles'
-        #self._templates_dir = f'{rootdir}/templates'
+        if 'singularitys_dir' in data:
+            self._singularitys_dir = data['singularitys_dir']
+
+        if 'yaml_dir' in data:
+            self._yamldir = data['yaml_dir']
+
+        if 'flags_dir' in data:
+            self._flags_dir = data['flags_dir']
+
+        if 'templates_dir' in data:
+            self._templates_dir = data['templates_dir']
 
         if 'qlimit' in data:
             self._qlimit = data['qlimit']
