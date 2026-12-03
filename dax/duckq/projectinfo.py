@@ -1,3 +1,4 @@
+import os, shutil
 import logging
 import fcntl
 import json
@@ -22,7 +23,7 @@ def _load_tsvdir(dirname):
 
     for t in tables:
         data[t] = _read_tsv(f'{dirname}/{t}.tsv').fillna('')
-        logger.info(f'{t}:tsv loaded:n={len(data[t])}')
+        logger.info(f'tsv loaded:{t}:{len(data[t])}')
 
     return data
 
@@ -143,6 +144,151 @@ def add_assessor_localdir(rootdir, info):
             # Write file
             df.to_csv(filepath, sep="\t", index=False)
             logger.debug(f'finished appending:{_assr}:{filepath}')
+        finally:
+            # release file lock
+            fcntl.flock(lock_file, fcntl.LOCK_UN)
+
+
+def import_nifti_localdir(rootdir, project, subject, session, scanid, scantype, descrip, filename):
+    # Copy file then add to scans.tsv, sessions.tsv, subjects.tsv
+    dstdir = f'{rootdir}/projects/{project}/SCANS/{subject}/{session}/{scanid}-x-{scantype}-x-{descrip}'
+    dst = f'{dstdir}/{os.path.basename(filename)}'
+
+    if os.path.exists(dst):
+        raise Exception('failed to import, destination file exists')
+
+    os.makedirs(dstdir, exist_ok=True)
+    shutil.copyfile(filename, dst)
+
+    # Add to scans
+    _import_scan(rootdir, project, subject, session, scanid, scantype, descrip)
+
+    # Add to sessions
+    _import_session(rootdir, project, subject, session)
+
+    # Add to subjects
+    _import_subject(rootdir, project, subject)
+
+
+def _import_scan(rootdir, project, subject, session, scanid, scantype, descrip):
+    dirpath = _tsvdir(rootdir, project)
+    filepath = f'{dirpath}/scans.tsv'
+
+    # Append to .tsv file
+    with open(filepath+".lock", "w", newline="") as lock_file:
+        # Exclusive lock on lock file
+        fcntl.flock(lock_file, fcntl.LOCK_EX)
+
+        try:
+            # Check for existing row
+            logger.debug(f'check for existing row:{filepath}')
+            df = pd.read_csv(filepath, sep="\t", dtype=str)
+            matches = df.loc[
+                (df['PROJECT'] == project) &
+                (df['SESSION'] == session) &
+                (df['SCANID'] == scanid)
+            ]
+            if len(matches) > 0:
+                logger.error('add scan failed, found existing PROJECT/SESSION/SCANID')
+                return
+   
+            # Append
+            logger.debug(f'appending:{session}:{scan}:{filepath}')
+            df = pd.concat([
+                df,
+                pd.DataFrame([{
+                    'PROJECT': project,
+                    'SUBJECT': subject,
+                    'SESSION': session,
+                    'SCANID': scanid,
+                    'SCANTYPE': scantype,
+                    'DESCRIP': descrip,
+                    'QUALITY': usable,
+                }])
+            ])
+
+            # Write file
+            df.to_csv(filepath, sep="\t", index=False)
+            logger.debug(f'finished appending:{session}:{scan}:{filepath}')
+        finally:
+            # release file lock
+            fcntl.flock(lock_file, fcntl.LOCK_UN)
+
+
+def _import_session(rootdir, project, subject, session):
+    dirpath = _tsvdir(rootdir, project)
+    filepath = f'{dirpath}/sessions.tsv'
+
+    # Append to .tsv file
+    with open(filepath+".lock", "w", newline="") as lock_file:
+        # Exclusive lock on lock file
+        fcntl.flock(lock_file, fcntl.LOCK_EX)
+
+        try:
+            # Check for existing row
+            logger.debug(f'check for existing row:{filepath}')
+            df = pd.read_csv(filepath, sep="\t", dtype=str)
+            matches = df.loc[
+                (df['PROJECT'] == project) &
+                (df['SESSION'] == session)
+            ]
+            if len(matches) > 0:
+                logger.error('add session failed, found existing PROJECT/SESSION')
+                return
+   
+            # Append
+            logger.debug(f'appending:{session}:{filepath}')
+            df = pd.concat([
+                df,
+                pd.DataFrame([{
+                    'PROJECT': project,
+                    'SUBJECT': subject,
+                    'SESSION': session
+                }])
+            ])
+
+            # Write file
+            df.to_csv(filepath, sep="\t", index=False)
+            logger.debug(f'finished appending:{session}:{filepath}')
+        finally:
+            # release file lock
+            fcntl.flock(lock_file, fcntl.LOCK_UN)
+
+
+def _import_subject(rootdir, project, subject):
+    dirpath = _tsvdir(rootdir, project)
+    filepath = f'{dirpath}/subjects.tsv'
+
+    # Append to .tsv file
+    with open(filepath+".lock", "w", newline="") as lock_file:
+        # Exclusive lock on lock file
+        fcntl.flock(lock_file, fcntl.LOCK_EX)
+
+        try:
+            # Check for existing row
+            logger.debug(f'check for existing row:{filepath}')
+            df = pd.read_csv(filepath, sep="\t", dtype=str)
+            matches = df.loc[
+                (df['PROJECT'] == project) &
+                (df['SESSION'] == subject)
+            ]
+            if len(matches) > 0:
+                logger.error('add subject failed, found existing PROJECT/SUBJECT')
+                return
+   
+            # Append
+            logger.debug(f'appending:{subject:{filepath}')
+            df = pd.concat([
+                df,
+                pd.DataFrame([{
+                    'PROJECT': project,
+                    'SUBJECT': subject
+                }])
+            ])
+
+            # Write file
+            df.to_csv(filepath, sep="\t", index=False)
+            logger.debug(f'finished appending:{subject}:{filepath}')
         finally:
             # release file lock
             fcntl.flock(lock_file, fcntl.LOCK_UN)
