@@ -190,11 +190,19 @@ class TaskBuilder(object):
         try:
             if self._archive == 'xnat':
                 logger.debug(f'loading processor xnat:{filepath}')
-                processor = load_from_yaml_xnat(filepath, user_inputs=user_inputs)
+                processor = load_from_yaml_xnat(
+                    filepath,
+                    user_inputs=user_inputs,
+                    job_template=f'{self._rootdir}/templates/job_template_xnat.txt'
+                )
             else:
                 # assumer localdir
                 logger.debug(f'loading processor localdir:{filepath}')
-                processor = load_from_yaml_localdir(filepath, user_inputs=user_inputs)
+                processor = load_from_yaml_localdir(
+                    filepath,
+                    user_inputs=user_inputs,
+                    job_template=f'{self._rootdir}/templates/job_template_localdir.txt'
+                )
                 print('loaded', processor)
         except Exception as err:
             logger.warn(f'failed to load, cannot build:{filepath}:{err}')
