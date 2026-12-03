@@ -590,6 +590,8 @@ class Processor(object):
 
         assessor = add_assessor(rootdir, assessor)
 
+        logger.debug(f'assessor added:{assr_label}')
+
         return assessor
 
     def parse_session_pd(self, session, project_data):

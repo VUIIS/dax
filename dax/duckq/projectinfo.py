@@ -137,6 +137,8 @@ def add_assessor_localdir(rootdir, info):
             with open(filepath, "a") as f:
                 # Write single row to end of file
                 pd.DataFrame([_assessor]).to_csv(f, sep="\t", index=False, header=False)
+
+            logger.debug(f'finished appending row:{_assr}:{filepath}')
         finally:
             # release file lock
             fcntl.flock(lock_file, fcntl.LOCK_UN)

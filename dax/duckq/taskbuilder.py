@@ -454,6 +454,7 @@ class TaskBuilder(object):
                     session,
                     inputs
                 )
+                logger.debug(f'got assessor:{assessor["ASSR"]}')
 
             # Add to currently loaded data
             project_info['assessors'].append(assessor)
