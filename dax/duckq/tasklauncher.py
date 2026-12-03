@@ -70,6 +70,11 @@ class TaskLauncher(object):
             self._xnat_host = 'localdir'
             self._xnat_user = 'localdir'
 
+        print(f'{self._perlimit=}')
+        print(f'{self._qlimit=}')
+        print(f'{self._plimit=}')
+
+
     def load_main_settings(self, filename):
         # Load settings from yaml file
         with open(filename, 'r', encoding='utf-8') as f:
@@ -88,13 +93,13 @@ class TaskLauncher(object):
             self._templates_dir = data['templates_dir']
 
         if 'qlimit' in data:
-            self._qlimit = data['qlimit']
+            self._qlimit = int(data['qlimit'])
 
         if 'plimit' in data:
-            self._plimit = data['plimit']
+            self._plimit = int(data['plimit'])
 
         if 'perlimit' in data:
-            self._perlimit = data['perlimit']
+            self._perlimit = int(data['perlimit'])
 
     def _set_qlimit(self, qlimit):
         try:
