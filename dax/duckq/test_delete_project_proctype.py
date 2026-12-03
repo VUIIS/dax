@@ -1,4 +1,5 @@
 import os, sys
+import fcntl
 
 
 def delete_assessors_localdir(rootdir, project, proctype):
