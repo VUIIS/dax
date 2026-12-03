@@ -84,6 +84,7 @@ def load_localdir(rootdir, project):
             try:
                 records[i]['INPUTS'] = decode_inputs(inputs)
             except Exception as err:
+                print(f'decode failed:{r['ASSR']}')
                 records[i]['INPUTS'] = {}
                 continue
 
