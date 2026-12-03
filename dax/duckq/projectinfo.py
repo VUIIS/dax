@@ -115,7 +115,7 @@ def add_assessor_localdir(rootdir, info):
     # Append to .tsv file
     with open(filepath+".lock", "w", newline="") as lock_file:
         # Exclusive lock on lock file
-        fcntl.flock(lock_file, fnctl.LOCK_EX)
+        fcntl.flock(lock_file, fcntl.LOCK_EX)
 
         try:
             # Check for existing row
@@ -135,7 +135,7 @@ def add_assessor_localdir(rootdir, info):
 
         finally:
             # release file lock
-            fnctl.flock(lock_file, fnctl.LOCK_UN)
+            fcntl.flock(lock_file, fcntl.LOCK_UN)
 
 
 def update_procstatus_localdir(rootdir, info, procstatus):
@@ -145,7 +145,7 @@ def update_procstatus_localdir(rootdir, info, procstatus):
 
     with open(filepath+".lock", "w", newline="") as lock_file:
         # Exclusive lock on lock file
-        fcntl.flock(lock_file, fnctl.LOCK_EX)
+        fcntl.flock(lock_file, fcntl.LOCK_EX)
 
         try:
             # Read file
@@ -161,7 +161,7 @@ def update_procstatus_localdir(rootdir, info, procstatus):
             df.to_csv(filepath, sep="\t", index=False)
         finally:
             # release file lock
-            fnctl.flock(lock_file, fnctl.LOCK_UN)
+            fcntl.flock(lock_file, fcntl.LOCK_UN)
 
 
 def update_qcstatus_localdir(rootdir, assessor, qcstatus):
@@ -171,7 +171,7 @@ def update_qcstatus_localdir(rootdir, assessor, qcstatus):
 
     with open(filepath+".lock", "w", newline="") as lock_file:
         # Exclusive lock on lock file
-        fcntl.flock(lock_file, fnctl.LOCK_EX)
+        fcntl.flock(lock_file, fcntl.LOCK_EX)
 
         try:
             # Read file
@@ -187,7 +187,7 @@ def update_qcstatus_localdir(rootdir, assessor, qcstatus):
             df.to_csv(filepath, sep="\t", index=False)
         finally:
             # release file lock
-            fnctl.flock(lock_file, fnctl.LOCK_UN)
+            fcntl.flock(lock_file, fcntl.LOCK_UN)
 
 
 def update_procstatus_xnat(info, procstatus):

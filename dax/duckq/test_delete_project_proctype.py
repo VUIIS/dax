@@ -7,7 +7,7 @@ def delete_assessors_localdir(rootdir, project, proctype):
 
     with open(filepath+".lock", "w", newline="") as lock_file:
         # Exclusive lock on lock file
-        fcntl.flock(lock_file, fnctl.LOCK_EX)
+        fcntl.flock(lock_file, fcntl.LOCK_EX)
 
         try:
             df = read_csv(filepath, sep="\t", dtype=str)
@@ -29,7 +29,7 @@ def delete_assessors_localdir(rootdir, project, proctype):
                 df.to_csv(f, sep="\t", index=False)
         finally:
             # release file lock
-            fnctl.flock(lock_file, fnctl.LOCK_UN)
+            fcntl.flock(lock_file, fcntl.LOCK_UN)
 
 if __name__ == '__main__':
     rootdir = sys.argv[1]
