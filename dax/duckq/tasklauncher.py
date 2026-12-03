@@ -46,7 +46,6 @@ class TaskLauncher(object):
     # Launches tasks on cluster and tracks updates
 
     def __init__(self, rootdir, qlimit=10, plimit=10, perlimit=25, launch_enabled=True, update_enabled=True, finish_enabled=True):
-        self._resdir = None
         self._rootdir = rootdir
         self._archive = 'localdir' # or xnat
         self._dbfile = f'{rootdir}/db/dax.duckdb'
@@ -76,7 +75,6 @@ class TaskLauncher(object):
         with open(filename, 'r', encoding='utf-8') as f:
             data = yaml.safe_load(f)
 
-        #self._resdir = data['resdir']
         #self._singularitys_dir = f'{rootdir}/singularitys'
         #self._yamldir = f'{rootdir}/processors'
         #self._flags_dir = f'{rootdir}/flagfiles'
@@ -531,7 +529,7 @@ class TaskLauncher(object):
 
     def task_to_diskq(self, task):
         # Move to diskq for dax upload to handle from here
-        resdir = self._resdir
+        resdir = f'{self._rootdir}/Spider_Upload_Dir'
         diskq = f'{resdir}/DISKQ'
         assr = task['ASSR']
         today_str = str(date.today())
@@ -636,7 +634,13 @@ class TaskLauncher(object):
 
     def _task_dir(self, task):
         assr = task['ASSR']
-        return f'{self._resdir}/{assr}'
+        proj = task['PROJECT']
+        subj = assr.split('-x-')[1]
+
+        if self._archive == 'xnat':
+            return f'{self._rootdir}/Spider_Upload_Dir/{assr}'
+        else:
+            return f'{self._rootdir}/projects/{proj}/ASSESSORS/{subj}/{assr}'
 
 def get_running_updates(task):
     """Update information about given task from local SLURM."""
