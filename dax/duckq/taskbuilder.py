@@ -459,7 +459,13 @@ class TaskBuilder(object):
                 )
                 logger.debug(f'got assessor:{assessor["ASSR"]}')
 
-            # Add to currently loaded data
+            # Add to currently loaded data with full_path set
+            assr = assessor['ASSR']
+            if self._archive == 'xnat':
+                assessor['full_path'] = f'/projects/{project}/subjects/{subject}/experiments/{session}/assessors/{assr}'
+            else:   
+                assessor['full_path'] = f'projects/{project}/ASSESSORS/{subject}/{assr}'
+
             project_info['assessors'].append(assessor)
             logger.debug('created:{}'.format(assessor['ASSR']))
             return assessor
