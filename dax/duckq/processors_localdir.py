@@ -588,7 +588,7 @@ class Processor(object):
             'JOBNODE': '',
         }
 
-        assessor = add_assessor(rootdir, assessor)
+        add_assessor(rootdir, assessor)
 
         logger.debug(f'assessor added:{assr_label}')
 
