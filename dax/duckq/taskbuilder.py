@@ -103,6 +103,7 @@ class TaskBuilder(object):
                 r = self.update(p, only_session=only_session)
             except Exception as err:
                 logger.info(f'failed to build project:{p}:{err}')
+                continue
 
             results.extend(r)
 
