@@ -1,0 +1,38 @@
+import os, sys
+
+
+def delete_assessors_localdir(rootdir, project, proctype):
+    filepath = f'{rootdir}/projects/{project}/DAX/assessors.tsv'
+
+    with open(filepath+".lock", "w", newline="") as lock_file:
+        # Exclusive lock on lock file
+        fcntl.flock(lock_file, fnctl.LOCK_EX)
+
+        try:
+            df = read_csv(filepath, sep="\t", dtype=str)
+            matches = df.loc[
+                (df['PROJECT'] == project) &
+                (df['PROCTYPE'] == proctype)
+            ]
+            if len(matches) > 0:
+                raise Exception('no assessors found to be deleted')
+  
+            # Delete matching
+            df = df[~(
+                (df['PROJECT'] == project) &
+                (df['PROCTYPE'] == proctype)
+            )]
+
+            # Write to file
+            with open(filepath, "a") as f:
+                df.to_csv(f, sep="\t", index=False)
+        finally:
+            # release file lock
+            fnctl.flock(lock_file, fnctl.LOCK_UN)
+
+if __name__ == '__main__':
+    rootdir = sys.argv[1]
+    project = sys.argv[2]
+    proctype = sys.argv[3]
+
+    delete_assessors_localdir(rootdir, project, proctype)
