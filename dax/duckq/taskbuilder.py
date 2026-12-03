@@ -398,7 +398,7 @@ class TaskBuilder(object):
         except Exception as err:
             raise Exception(f'add task failed:{err}')
 
-        info['xsitype'] = processor._xsitype
+        info['xsitype'] = processor.xsitype
 
         # Update in database
         if new_proc_status != old_proc_status:
