@@ -203,7 +203,6 @@ class TaskBuilder(object):
                     user_inputs=user_inputs,
                     job_template=f'{self._rootdir}/templates/job_template_localdir.txt'
                 )
-                print('loaded', processor)
         except Exception as err:
             logger.warn(f'failed to load, cannot build:{filepath}:{err}')
             return results

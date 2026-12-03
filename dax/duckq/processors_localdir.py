@@ -48,11 +48,6 @@ def load_from_yaml(
         return SgpProcessor(filepath, user_inputs, singularity_imagedir, job_template)
     elif yaml_obj.contents.get('procyamlversion', '') == '3.0.0-dev.0':
         logger.debug('load as session assessor')
-        print(filepath)
-        print(user_inputs)
-        print(singularity_imagedir)
-        print(job_template)
-        print('getting a processor')
         return Processor(filepath, user_inputs, singularity_imagedir, job_template)
     else:
         raise Exception('failed to load from yaml, invalid file')
