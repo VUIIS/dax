@@ -586,6 +586,33 @@ class TaskLauncher(object):
         # Finally, Set ready to complete flag to trigger upload
         self.create_complete_flag(task)
 
+    def _complete_task(self, task):
+        """Complete task"""
+        today_str = str(date.today())
+        status = 'COMPLETE'
+
+        # Check for failed job
+        if not self.has_ready_flag(task):
+
+            # Create failed flag
+            if not self.has_failed_flag(task):
+                self.create_failed_flag(task)
+
+            # Set task status to be saved as failed
+            status = 'JOB_FAILED'
+        else:
+            status = 'COMPLETE'
+
+        # Finally, complete flag
+        self.create_complete_flag(task)
+
+        # Save attributes to disk
+        logger.debug(f'saving task results file')
+        task['PROCSTATUS'] = status
+        self._save_results(task)
+
+        return status
+
     def _save_results(self, task):
         filename = f'{self._task_dir(task)}/dax.txt'
         SAVE_KEYS = [
