@@ -87,8 +87,9 @@ def load_localdir(rootdir, project):
                 records[i]['INPUTS'] = {}
                 continue
 
-    records = [x for x in records if x['INPUTS']]
     print([x for x in records if not x['INPUTS']])
+
+    records = [x for x in records if x['INPUTS']]
 
     logger.debug(f'records with inputs {len(records)}')
 
