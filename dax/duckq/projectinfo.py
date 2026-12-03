@@ -139,7 +139,7 @@ def add_assessor_localdir(rootdir, info):
             logger.debug(f'appending row:{_assr}:{filepath}')
             with open(filepath, "a") as f:
                 # Write single row to end of file
-                pd.DataFrame([_assessor]).to_csv(f, sep="\t", index=False, header=False)
+                pd.DataFrame([_assessor], columns=df.columns).to_csv(f, sep="\t", index=False, header=False)
 
             logger.debug(f'finished appending row:{_assr}:{filepath}')
         finally:
