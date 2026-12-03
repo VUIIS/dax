@@ -35,7 +35,7 @@ def delete_assessors_localdir(rootdir, project, proctype):
             print(f'saving:{len(df)}')
 
             # Write to file
-            with open(filepath, "a") as f:
+            with open(filepath, "w") as f:
                 df.to_csv(f, sep="\t", index=False)
         finally:
             # release file lock
