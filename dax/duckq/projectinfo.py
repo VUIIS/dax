@@ -96,6 +96,7 @@ def load_localdir(rootdir, project):
     info['all_sessions'] = list(set([x['SESSION'] for x in info['scans']]))
     info['all_subjects'] = list(set([x['SUBJECT'] for x in info['scans']]))
     info['name'] = project
+    info['rootdir'] = self._rootdir
 
     return info
 
