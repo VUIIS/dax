@@ -70,11 +70,6 @@ class TaskLauncher(object):
             self._xnat_host = 'localdir'
             self._xnat_user = 'localdir'
 
-        print(f'{self._perlimit=}')
-        print(f'{self._qlimit=}')
-        print(f'{self._plimit=}')
-
-
     def load_main_settings(self, filename):
         # Load settings from yaml file
         with open(filename, 'r', encoding='utf-8') as f:

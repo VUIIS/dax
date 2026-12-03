@@ -22,7 +22,7 @@ def _load_tsvdir(dirname):
 
     for t in tables:
         data[t] = _read_tsv(f'{dirname}/{t}.tsv').fillna('')
-        print(t, len(data[t]))
+        logger.info(f'{t}:tsv loaded:n={len(data[t])}')
 
     return data
 
@@ -87,8 +87,6 @@ def load_localdir(rootdir, project):
                 print(f'decode failed:{r['ASSR']}')
                 records[i]['INPUTS'] = {}
                 continue
-
-    print([x for x in records if not x['INPUTS']])
 
     records = [x for x in records if x['INPUTS']]
 
