@@ -195,6 +195,7 @@ class TaskBuilder(object):
                 # assumer localdir
                 logger.debug(f'loading processor localdir:{filepath}')
                 processor = load_from_yaml_localdir(filepath, user_inputs=user_inputs)
+                print('loaded', processor)
         except Exception as err:
             logger.warn(f'failed to load, cannot build:{filepath}:{err}')
             return results

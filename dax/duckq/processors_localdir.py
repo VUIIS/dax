@@ -195,15 +195,10 @@ class Processor(object):
 
         :param yaml_file: path to yaml file defining the processor
         """
-        logger.debug(f'_read_yaml:{yaml_file}')
         doc = yaml_doc.YamlDoc().from_file(yaml_file).contents
-
-        # NOTE: we are assuming this yaml has already been validated
 
         # Set version from yaml
         self.procyamlversion = doc.get('procyamlversion')
-
-        logger.debug(f'_read_yaml:2{yaml_file}')
 
         # Set requirements from Yaml
         reqs = doc.get('requirements')
@@ -212,8 +207,6 @@ class Processor(object):
         self.ppn = reqs.get('ppn', 1)
         self.env = reqs.get('env', None)
 
-        logger.debug(f'_read_yaml:3{yaml_file}')
-
         # Load the command text
         self.command = doc.get('command')
         self.command_pre = doc.get('pre', None)
@@ -221,8 +214,6 @@ class Processor(object):
 
         # Set Inputs from Yaml
         inputs = doc.get('inputs')
-
-        logger.debug(f'_read_yaml:4{yaml_file}')
 
         # Handle vars
         for key, value in inputs.get('vars', {}).items():
@@ -236,16 +227,10 @@ class Processor(object):
                 elif value and value != 'None':
                     self.extra_user_overrides[key] = value
 
-        logger.debug(f'_read_yaml:5{yaml_file}')
-
         # Get xnat inputs, apply edits, then parse
         self.xnat_inputs = inputs.get('xnat')
         self._edit_inputs()
         self._parse_xnat_inputs()
-
-
-        logger.debug(f'_read_yaml:6{yaml_file}')
-
 
         # Containers
         self.containers = []
@@ -261,8 +246,6 @@ class Processor(object):
 
             # Add to our containers list
             self.containers.append(curc)
-
-        logger.debug(f'_read_yaml:7{yaml_file}')
 
         # Set the primary container path
         container_name = self.command['container']
@@ -282,26 +265,29 @@ class Processor(object):
         # Outputs from Yaml
         self._parse_outputs(doc.get('outputs'))
 
-        logger.debug(f'_read_yaml:8{yaml_file}')
-
         # Override template
         if doc.get('jobtemplate'):
             _tmp = doc.get('jobtemplate')
+
+            logger.debug(f'_read_yaml:8a:{yaml_file}:{_tmp=}')
 
             # Make sure we have the full path
             if not os.path.isabs(_tmp):
                 # If only filename, we assume it is same folder as default
                 _tmp = os.path.join(os.path.dirname(self.job_template), _tmp)
 
+            logger.debug(f'_read_yaml:8b:{yaml_file}:{_tmp=}')
+
             # Override it
             self.job_template = os.path.join(_tmp)
+            logger.debug(f'_read_yaml:8c:{self.job_template=}')
         else:
+            logger.debug(f'_read_yaml:8d:{self.job_template=}')
             self.job_template = os.path.join(
                 os.path.dirname(self.job_template),
                 'job_template_v3.txt')
 
         logger.debug(f'_read_yaml:9{yaml_file}')
-
 
     def build_var2val(self, info, project_data):
         assr_label = info['ASSR']
