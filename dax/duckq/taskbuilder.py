@@ -448,7 +448,7 @@ class TaskBuilder(object):
                 )
             else:
                 assessor = processor.create_assessor(
-                    self.rootdir,
+                    self._rootdir,
                     project,
                     subject,
                     session,
