@@ -119,7 +119,7 @@ def add_assessor_localdir(rootdir, info):
 
         try:
             # Check for existing row
-            df = read_csv(filepath, sep="\t", dtype=str)
+            df = pd.read_csv(filepath, sep="\t", dtype=str)
             matches = df.loc[
                 (df['PROJECT'] == _assessor['PROJECT']) &
                 (df['PROCTYPE'] == _assessor['PROCTYPE']) &
@@ -149,7 +149,7 @@ def update_procstatus_localdir(rootdir, info, procstatus):
 
         try:
             # Read file
-            df = read_csv(filepath, sep="\t", dtype=str)
+            df = pd.read_csv(filepath, sep="\t", dtype=str)
 
             # Set value
             df.loc[
@@ -175,7 +175,7 @@ def update_qcstatus_localdir(rootdir, assessor, qcstatus):
 
         try:
             # Read file
-            df = read_csv(filepath, sep="\t", dtype=str)
+            df = pd.read_csv(filepath, sep="\t", dtype=str)
 
             # Set value
             df.loc[
