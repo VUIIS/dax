@@ -59,6 +59,7 @@ class TaskBuilder(object):
             data = yaml.safe_load(f)
 
         self._archive = data.get('archive', self._archive)
+        self._yamldir = data.get('yaml_dir', self._yamldir)
 
     def disable_create(self):
         self._create_enabled = False
