@@ -120,6 +120,7 @@ def add_assessor_localdir(rootdir, info):
 
         try:
             # Check for existing row
+            logger.debug(f'check for existing row:{filepath}')
             df = pd.read_csv(filepath, sep="\t", dtype=str)
             matches = df.loc[
                 (df['PROJECT'] == _assessor['PROJECT']) &
@@ -127,13 +128,15 @@ def add_assessor_localdir(rootdir, info):
                 (df['INPUTS'] == _assessor['INPUTS'])
             ]
             if len(matches) > 0:
-                raise Exception('add assessor failed, found existing PROCTYPE/INPUTS')
+                logger.error('add assessor failed, found existing PROCTYPE/INPUTS')
+                return
    
             # Append row
+            _assr = _assessor['ASSR']
+            logger.debug(f'appending row:{_assr}:{filepath}')
             with open(filepath, "a") as f:
                 # Write single row to end of file
                 pd.DataFrame([_assessor]).to_csv(f, sep="\t", index=False, header=False)
-
         finally:
             # release file lock
             fcntl.flock(lock_file, fcntl.LOCK_UN)
