@@ -205,7 +205,7 @@ def _import_scan(rootdir, project, subject, session, scanid, scantype, descrip):
                     'SCANID': scanid,
                     'SCANTYPE': scantype,
                     'DESCRIP': descrip,
-                    'QUALITY': usable,
+                    'QUALITY': 'usable',
                 }])
             ])
 
