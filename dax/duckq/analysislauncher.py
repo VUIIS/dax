@@ -221,7 +221,7 @@ class AnalysisLauncher(object):
         running_list = [x for x in records if x['STATUS'] == 'RUNNING']
 
         if not running_list:
-            logger.debug('no running analyses to update')
+            logger.info('no running analyses to update')
             return
 
         logger.info(f'{len(running_list)} running analyses to update')
@@ -260,7 +260,7 @@ class AnalysisLauncher(object):
         completed_list = [x for x in records if x['STATUS'] in COMPLETED_STATUSES]
 
         if not completed_list:
-            logger.debug('no completed analyses to update')
+            logger.info('no completed analyses to update')
             return
 
         logger.info(f'{len(completed_list)} completed analyses to update')

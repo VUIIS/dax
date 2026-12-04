@@ -255,23 +255,15 @@ class TaskBuilder(object):
 
     def load_processors(self):
         data = []
-        #yamlfile = f'{self._rootdir}/settings/processors.yaml'
-        #logger.debug(f'loading processors:{yamlfile}')
-
-        # Load processors from yaml file
-        #with open(yamlfile, 'r', encoding='utf-8') as f:
-        #    data = yaml.safe_load(f)
-
-        #print(data)
 
         # Load project processors
         for p in os.listdir(f'{self._rootdir}/projects'):
             pfile = f'{self._rootdir}/projects/{p}/DAX/processors.yaml'
             if not os.path.exists(pfile):
-                logger.info(f'no project processors found:{p}')
+                logger.debug(f'no project processors found:{p}')
                 continue
 
-            logger.info(f'loading project processors:{pfile}')
+            logger.debug(f'loading project processors:{pfile}')
             with open(pfile, 'r', encoding='utf-8') as f:
                 pdata = yaml.safe_load(f)
 

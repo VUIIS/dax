@@ -285,6 +285,10 @@ class TaskLauncher(object):
             logger.info(f'applying proc/proj limits to launch list:n={len(launch_list)}')
             launch_list = self._apply_perlimit(launch_list, running_list)
 
+        if not launch_list:
+            logger.info('no tasks ready to launch')
+            return
+
         logger.info(f'{len(launch_list)} tasks ready to launch')
 
         # Launch jobs
