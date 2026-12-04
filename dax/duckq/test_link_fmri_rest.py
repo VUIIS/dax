@@ -2,7 +2,7 @@ import os, sys
 
 import pandas as pd
 
-from dax.project_info import load_project_info
+from dax.duckq.projectinfo import load_localdir
 
 
 # Load fmri_rest_v4 assessors, create column with SCANID, SCANTYPE of input fmri scan (scan_rest)
@@ -10,10 +10,10 @@ from dax.project_info import load_project_info
 # on disk.
 
 
-def run(tsvdir):
+def run(rootdir, project):
     data = {}
 
-    data = _load(tsvdir)
+    data = load_localdir(rootdir, project)
 
     # scans
     dfs = data['scans']
@@ -92,4 +92,4 @@ if __name__ == '__main__':
 
     rootdir = os.environ["DAXROOTDIR"]
 
-    run(f'{rootdir}/projects/{project}/DAX')
+    run(rootdir, project)
