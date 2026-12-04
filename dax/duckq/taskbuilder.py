@@ -262,8 +262,27 @@ class TaskBuilder(object):
         with open(yamlfile, 'r', encoding='utf-8') as f:
             data = yaml.safe_load(f)
 
+        # Load project processors
+        for p in os.listdir(f'{self._rootdir}/projects'):
+            yfile = f'{self._rootdir}/projects/{p}/DAX/processors.yaml'
+            if not os.path.exists(yfile):
+                continue
+
+            logger.info(f'loading project processors:{yfile}')
+            with open(yamlfile, 'r', encoding='utf-8') as f:
+                pdata = yaml.safe_load(f)
+
+            # Add project value
+            for d in pdata:
+                d['PROJECT'] = p
+
+            data += pdata
+
         df = pd.DataFrame(data)
-        
+        print(df)
+
+        # TODO: check for duplicates or conflicts???
+
         logger.debug(f'loaded {len(df)} processor records')
 
         # Rename columns exported from REDCap
@@ -278,7 +297,6 @@ class TaskBuilder(object):
         df = df.reindex(columns=['ID', 'PROJECT', 'FILTER', 'ARGS', 'FILE'], fill_value='')
 
         self._processors = df.astype(str).fillna('')
-
         return self._processors
 
     def _load_protocols(self, project):
