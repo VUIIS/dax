@@ -254,14 +254,14 @@ class TaskBuilder(object):
         return projects
 
     def load_processors(self):
-        yamlfile = f'{self._rootdir}/settings/processors.yaml'
-        logger.debug(f'loading processors:{yamlfile}')
+        #yamlfile = f'{self._rootdir}/settings/processors.yaml'
+        #logger.debug(f'loading processors:{yamlfile}')
 
         # Load processors from yaml file
-        with open(yamlfile, 'r', encoding='utf-8') as f:
-            data = yaml.safe_load(f)
+        #with open(yamlfile, 'r', encoding='utf-8') as f:
+        #    data = yaml.safe_load(f)
 
-        print(data)
+        #print(data)
 
         # Load project processors
         for p in os.listdir(f'{self._rootdir}/projects'):
@@ -274,22 +274,13 @@ class TaskBuilder(object):
             with open(pfile, 'r', encoding='utf-8') as f:
                 pdata = yaml.safe_load(f)
 
-            print(pdata)
-
             # Add project value
             for d in pdata:
                 d['PROJECT'] = p
 
-            print(pdata)
-
             data += pdata
 
-
-        print(data)
         df = pd.DataFrame(data)
-        print(df)
-
-        # TODO: check for duplicates or conflicts???
 
         logger.debug(f'loaded {len(df)} processor records')
 
@@ -303,7 +294,6 @@ class TaskBuilder(object):
         })
 
         df = df.reindex(columns=['ID', 'PROJECT', 'FILTER', 'ARGS', 'FILE'], fill_value='')
-        print(df)
 
         self._processors = df.astype(str).fillna('')
         return self._processors
