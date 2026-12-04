@@ -8,7 +8,7 @@ if __name__ == '__main__':
     src = sys.argv[1]
     dst = sys.argv[2]
 
-    project, subject, session, scanid, scantype = split(dst, '/')
+    project, subject, session, scanid, scantype = dst.split('/')
 
     descrip = scantype
 
