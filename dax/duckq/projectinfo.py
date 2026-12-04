@@ -154,6 +154,8 @@ def import_nifti_localdir(rootdir, project, subject, session, scanid, scantype, 
     dstdir = f'{rootdir}/projects/{project}/SCANS/{subject}/{session}/{scanid}-x-{scantype}-x-{descrip}'
     dst = f'{dstdir}/{os.path.basename(filename)}'
 
+    print(f'{dst=}')
+
     if os.path.exists(dst):
         raise Exception('failed to import, destination file exists')
 
