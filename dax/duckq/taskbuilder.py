@@ -254,6 +254,7 @@ class TaskBuilder(object):
         return projects
 
     def load_processors(self):
+        data = []
         #yamlfile = f'{self._rootdir}/settings/processors.yaml'
         #logger.debug(f'loading processors:{yamlfile}')
 
