@@ -15,20 +15,19 @@ from .taskqueue import TaskQueue
 from . import projectinfo
 
 
-# Current analyses are in settings/analyses.yaml
+# Current analyses are in <PROJECT>/DAX/analyses.yaml
 
 # Each record in yaml maps to a record in db. Any
 # additional records in db are ignored. If no record
-# exists in db, a new one is created (unless the 
-# record is disabled in yaml).
+# exists in db, a new one is created.
 
 # Each record in yaml maps to a subdir in 
 # projects/PROJECT/ANALYSES. Each run is a subdir
 # with OUTPUT timestamp.
 
 # To run a complete analysis again, set STATUS in db
-# to Q with dax rerun -p PROJECT -a ID or
-# test_rerun.py PROJECT-ID
+# to Q with test_queue_analysis.py <PROJECT-ID>
+# TBD:dax rerun -p PROJECT -a ID
 
 # When you queue an analysis, it clears the record in db
 # for a new slurm job.
@@ -142,34 +141,43 @@ class AnalysisLauncher(object):
         return yaml.safe_load(r.text)
 
     def _load_analyses(self, projects=None):
-        filename = self._settings
+        data = []
+        pdata = []
 
         # Get the current analysis table from yaml
-        logger.debug('loading current analysis records')
-        try:
-            # Load settings from yaml file
-            with open(filename, 'r', encoding='utf-8') as f:
-                _records = yaml.safe_load(f)
-                df = pd.DataFrame(_records, columns=ANALYSES_COLUMNS, dtype=str).fillna('')
+        logger.debug('loading current analysis records from yaml files')
 
-            # Load db records
-            data = self._db.load_analyses()
+        # Load analyses for each project from yaml files
+        for p in os.listdir(f'{self._rootdir}/projects'):
+            pfile = f'{self._rootdir}/projects/{p}/DAX/analyses.yaml'
+            if not os.path.exists(pfile):
+                logger.info(f'no project analyses found:{p}')
+                continue
 
-            # Merge
-            df = pd.merge(
-                df,
-                data,
-                left_on=('ID'),
-                right_on=('ID'),
-                how='left'
-            ).astype(str).fillna('')
+            logger.info(f'loading project analyses:{pfile}')
+            with open(pfile, 'r', encoding='utf-8') as f:
+                pdata = yaml.safe_load(f)
 
-            # Filter to only open jobs
-            df = df[~df['STATUS'].isin(DONE_STATUSES)]
+            # Add project value
+            for d in pdata:
+                d['PROJECT'] = p
 
-        except Exception as err:
-            logger.error(f'failed to load analyses:{err}')
-            return
+            data += pdata
+
+        # Make as dataframe to merge with db
+        df = pd.DataFrame(data, columns=ANALYSES_COLUMNS, dtype=str).fillna('')
+
+        # Merge with db records
+        df = pd.merge(
+            df,
+            self._db.load_analyses(),
+            left_on=('ID'),
+            right_on=('ID'),
+            how='left'
+        ).astype(str).fillna('')
+
+        # Filter to only open jobs
+        df = df[~df['STATUS'].isin(DONE_STATUSES)]
 
         logger.debug(f'found {len(df)} open analysis records')
 
