@@ -149,12 +149,16 @@ class AnalysisLauncher(object):
 
         # Load analyses for each project from yaml files
         for p in os.listdir(f'{self._rootdir}/projects'):
-            pfile = f'{self._rootdir}/projects/{p}/DAX/analyses.yaml'
-            if not os.path.exists(pfile):
-                logger.info(f'no project analyses found:{p}')
+            if projects and p not in projects:
+                logger.debug(f'skipping project analyses:{p}')
                 continue
 
-            logger.info(f'loading project analyses:{pfile}')
+            pfile = f'{self._rootdir}/projects/{p}/DAX/analyses.yaml'
+            if not os.path.exists(pfile):
+                logger.debug(f'no project analyses found:{p}')
+                continue
+
+            logger.debug(f'loading project analyses:{pfile}')
             with open(pfile, 'r', encoding='utf-8') as f:
                 pdata = yaml.safe_load(f)
 
