@@ -131,7 +131,7 @@ class TaskLauncher(object):
         updates = []
 
         records = self._load_queue(projects=projects)
-        logger.info(f'{len(records)}total in taskqueue')
+        logger.info(f'{len(records)} total in taskqueue')
 
         running_list = [x for x in records if x['PROCSTATUS'] == 'RUNNING']
 
@@ -161,7 +161,7 @@ class TaskLauncher(object):
             logger.debug(f'updating database:{updates}')
             try:
                 self._apply_updates_task(updates)
-                logger.info(f'{c}:tasks with changes, successfully updated')
+                logger.info(f'{c} tasks with changes updated successfully')
             except Exception as err:
                 logger.error(f'error while applying task updates:{err}')
 
@@ -175,7 +175,7 @@ class TaskLauncher(object):
             logger.info('no completed tasks to update')
             return
 
-        logger.info(f'{len(completed_list)} of {len(records)}:ready to complete')
+        logger.info(f'{len(completed_list)} tasks ready to complete')
         logger.debug(completed_list)
 
         # completed jobs
@@ -186,7 +186,7 @@ class TaskLauncher(object):
                 logger.debug(f'completing task:{assr}')
                 status = self._complete_task(t)
                 c+=1
-                logger.info(f'{c}:{assr}:completed successfully:{status=}')
+                logger.info(f'{c}:{assr}:task completed successfully:{status=}')
             except FileNotFoundError as err:
                 logger.error(f'failed to complete, skipping:{assr}:{err}')
                 continue
@@ -194,7 +194,7 @@ class TaskLauncher(object):
             # Add final status to updates
             updates.append({'ASSR': assr, 'PROCSTATUS': status})
 
-        logger.info(f'{c}:tasks completed successfully')
+        logger.info(f'{c} tasks completed successfully')
 
         if updates:
             # apply changes
@@ -214,7 +214,7 @@ class TaskLauncher(object):
             logger.debug('no done tasks to archive')
             return
 
-        logger.info(f'{len(done_list)} of {len(records)}:tasks ready to archive')
+        logger.info(f'{len(done_list)} tasks ready to archive')
         logger.debug(done_list)
 
         # Finish done tasks
@@ -230,7 +230,7 @@ class TaskLauncher(object):
                 logger.error(f'failed to archive, skipping:{assr}:{err}')
                 continue
 
-        logger.info(f'{c}:tasks archived successfully')
+        logger.info(f'{c} tasks archived successfully')
 
     def _archive_task(self, task):
         proj = task['PROJECT']
