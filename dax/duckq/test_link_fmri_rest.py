@@ -16,10 +16,10 @@ def run(rootdir, project):
     data = load_localdir(rootdir, project)
 
     # scans
-    dfs = data['scans']
+    dfs = pd.DataFrame(data['scans'])
 
     # fmri_rest_v4 assessors
-    dfa = data['assessors'] 
+    dfa = pd.DataFrame(data['assessors'])
     dfa = dfa[dfa['PROCTYPE'] == 'fmri_rest_v4']
 
     # Extract the rest scan full_path from INPUTS field
