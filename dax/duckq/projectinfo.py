@@ -230,6 +230,7 @@ def _import_session(rootdir, project, subject, session):
             # Check for existing row
             logger.debug(f'check for existing row:{filepath}')
             df = pd.read_csv(filepath, sep="\t", dtype=str)
+            print(df)
             matches = df.loc[
                 (df['PROJECT'] == project) &
                 (df['SESSION'] == session)
