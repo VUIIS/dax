@@ -403,7 +403,7 @@ class TaskLauncher(object):
                 # Archive finished tasks
                 self._archive_done(projects=projects)
 
-            logger.info('update:DONE!')
+            logger.info('tasklauncher.update:DONE!')
 
         finally:
             # Delete the lock file

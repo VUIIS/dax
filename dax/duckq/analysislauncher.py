@@ -208,7 +208,7 @@ class AnalysisLauncher(object):
             if launch_enabled:
                 self._launch(projects=projects)
 
-            logger.info('analyses update:DONE!')
+            logger.info('analyses.update:DONE!')
 
         finally:
             # Delete the lock file

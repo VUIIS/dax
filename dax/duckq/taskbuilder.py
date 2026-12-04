@@ -110,6 +110,8 @@ class TaskBuilder(object):
 
             results.extend(r)
 
+        logger.info('taskbuilder.update:DONE!')
+
         return results
 
     def update(self, project, only_session=None, only_subject=None):
@@ -136,7 +138,7 @@ class TaskBuilder(object):
         for i, row in enumerate(protocols):
             filepath = row['FILE']
 
-            logger.info(f'{project}:{filepath}')
+            logger.info(f'building:{project}:{filepath}')
 
             if row.get('ARGS', False):
                 user_inputs = row.get('ARGS').replace('=', ':')

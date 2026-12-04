@@ -23,7 +23,7 @@ def _load_tsvdir(dirname):
 
     for t in tables:
         data[t] = _read_tsv(f'{dirname}/{t}.tsv').fillna('')
-        logger.info(f'tsv loaded:{t}:{len(data[t])}')
+        logger.info(f'.tsv loaded:{t}:{len(data[t])}')
 
     return data
 
