@@ -285,6 +285,8 @@ class TaskBuilder(object):
 
             data += pdata
 
+
+        print(data)
         df = pd.DataFrame(data)
         print(df)
 
@@ -302,6 +304,7 @@ class TaskBuilder(object):
         })
 
         df = df.reindex(columns=['ID', 'PROJECT', 'FILTER', 'ARGS', 'FILE'], fill_value='')
+        print(df)
 
         self._processors = df.astype(str).fillna('')
         return self._processors
