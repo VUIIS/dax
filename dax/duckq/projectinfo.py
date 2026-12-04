@@ -153,7 +153,6 @@ def import_nifti_localdir(rootdir, project, subject, session, scanid, scantype, 
     # Copy file then add to scans.tsv, sessions.tsv, subjects.tsv
     dstdir = f'{rootdir}/projects/{project}/SCANS/{subject}/{session}/{scanid}-x-{scantype}-x-{descrip}'
     dst = f'{dstdir}/{os.path.basename(filename)}'
-
     print(f'{dst=}')
 
     if os.path.exists(dst):
@@ -230,7 +229,6 @@ def _import_session(rootdir, project, subject, session):
             # Check for existing row
             logger.debug(f'check for existing row:{filepath}')
             df = pd.read_csv(filepath, sep="\t", dtype=str)
-            print(df)
             matches = df.loc[
                 (df['PROJECT'] == project) &
                 (df['SESSION'] == session)
