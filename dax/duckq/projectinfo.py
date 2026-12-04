@@ -195,7 +195,7 @@ def _import_scan(rootdir, project, subject, session, scanid, scantype, descrip):
                 return
    
             # Append
-            logger.debug(f'appending:{session}:{scan}:{filepath}')
+            logger.debug(f'appending:{session}:{scanid}:{filepath}')
             df = pd.concat([
                 df,
                 pd.DataFrame([{
@@ -211,7 +211,7 @@ def _import_scan(rootdir, project, subject, session, scanid, scantype, descrip):
 
             # Write file
             df.to_csv(filepath, sep="\t", index=False)
-            logger.debug(f'finished appending:{session}:{scan}:{filepath}')
+            logger.debug(f'finished appending:{session}:{scanid}:{filepath}')
         finally:
             # release file lock
             fcntl.flock(lock_file, fcntl.LOCK_UN)
