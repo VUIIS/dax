@@ -262,19 +262,26 @@ class TaskBuilder(object):
         with open(yamlfile, 'r', encoding='utf-8') as f:
             data = yaml.safe_load(f)
 
+        print(data)
+
         # Load project processors
         for p in os.listdir(f'{self._rootdir}/projects'):
             yfile = f'{self._rootdir}/projects/{p}/DAX/processors.yaml'
             if not os.path.exists(yfile):
+                logger.info(f'no project processors found:{p}')
                 continue
 
             logger.info(f'loading project processors:{yfile}')
             with open(yamlfile, 'r', encoding='utf-8') as f:
                 pdata = yaml.safe_load(f)
 
+            print(pdata)
+
             # Add project value
             for d in pdata:
                 d['PROJECT'] = p
+
+            print(pdata)
 
             data += pdata
 
