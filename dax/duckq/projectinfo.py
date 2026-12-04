@@ -279,7 +279,7 @@ def _import_subject(rootdir, project, subject):
                 return
    
             # Append
-            logger.debug(f'appending:{subject:{filepath}')
+            logger.debug(f'appending:{subject}:{filepath}')
             df = pd.concat([
                 df,
                 pd.DataFrame([{
