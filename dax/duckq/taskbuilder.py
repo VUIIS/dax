@@ -364,7 +364,7 @@ class TaskBuilder(object):
                 else:
                     try:
                         info = self._build_task(info, processor, project_info, custom=custom)
-                        logger.info(f'build task:{info["ASSR"]}:{info["PROCSTATUS"]}:{info["QCSTATUS"]}')
+                        logger.debug(f'build task:{info["ASSR"]}:{info["PROCSTATUS"]}:{info["QCSTATUS"]}')
                     except Exception as err:
                         logger.info(f'build_task failed:{err}')
                         continue

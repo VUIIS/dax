@@ -128,15 +128,18 @@ class TaskLauncher(object):
 
     def _update_running(self, projects=None):
         """Update running jobs and apply to db"""
-        records = self._load_queue(projects=projects)
         updates = []
+
+        records = self._load_queue(projects=projects)
+        logger.info(f'{len(records)}total in taskqueue')
+
         running_list = [x for x in records if x['PROCSTATUS'] == 'RUNNING']
 
         if not running_list:
             logger.debug('no running tasks to update')
             return
 
-        logger.info(f'{len(running_list)} of {len(records)}:running tasks to update')
+        logger.info(f'{len(running_list)} running tasks to update')
         logger.debug(running_list)
 
         # Update each task
