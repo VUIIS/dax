@@ -1,1 +1,20 @@
 git clone -b duckq --single-branch https://github.com/VUIIS/dax.git
+
+
+
+#================================================================================
+# analysis.yaml
+#
+# This file connects the analysis ID to the github repository and
+# allows the user to set subject filters. 
+#
+# To run the analysis you Queue the analysis with:
+# test_queue_analysis.py ANALYSISID (or TBD:or dax run -q ANALYSISID)
+# This will create a record in the analyses table in the duckdb to track the 
+# cluster job. These data are stored in a text file in the analysis folder.
+#
+# When analysis is queued, dax reads the processor yaml to get walltime/memreq,
+# stores it in duckdb and then writes .slurm batch file. 
+# The subject list is determined based on INLCUDE/EXCLUDE and then
+# stored in duckdb in SUBJECTS.
+#================================================================================
