@@ -273,7 +273,7 @@ def _import_subject(rootdir, project, subject):
             df = pd.read_csv(filepath, sep="\t", dtype=str)
             matches = df.loc[
                 (df['PROJECT'] == project) &
-                (df['SESSION'] == subject)
+                (df['SUBJECT'] == subject)
             ]
             if len(matches) > 0:
                 logger.error('add subject failed, found existing PROJECT/SUBJECT')
