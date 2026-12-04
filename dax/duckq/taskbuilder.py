@@ -254,11 +254,11 @@ class TaskBuilder(object):
         return projects
 
     def load_processors(self):
-        yamlfile = f'{self._rootdir}/settings/processors.yaml'
 
         logger.debug(f'loading processors:{yamlfile}')
 
         # Load processors from yaml file
+        yamlfile = f'{self._rootdir}/settings/processors.yaml'
         with open(yamlfile, 'r', encoding='utf-8') as f:
             data = yaml.safe_load(f)
 
@@ -272,7 +272,7 @@ class TaskBuilder(object):
                 continue
 
             logger.info(f'loading project processors:{yfile}')
-            with open(yamlfile, 'r', encoding='utf-8') as f:
+            with open(yfile, 'r', encoding='utf-8') as f:
                 pdata = yaml.safe_load(f)
 
             print(pdata)
