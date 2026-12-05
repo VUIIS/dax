@@ -46,7 +46,7 @@ def run(
     if run_build or run_create:
         builder.update_all(only_projects=only_projects)
 
-    if run_launch or run_update:
+    if run_launch or run_update or run_finish:
         launcher.update(projects=only_projects)
 
     # Handle analyses
