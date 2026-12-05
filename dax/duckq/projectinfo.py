@@ -321,7 +321,7 @@ def update_procstatus_localdir(rootdir, info, procstatus):
             fcntl.flock(lock_file, fcntl.LOCK_UN)
 
 
-def update_qcstatus_localdir(rootdir, assessor, qcstatus):
+def update_qcstatus_localdir(rootdir, info, qcstatus):
     project = info['PROJECT']
     dirpath = _tsvdir(rootdir, project)
     filepath = f'{dirpath}/assessors.tsv'

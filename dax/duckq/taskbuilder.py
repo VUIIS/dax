@@ -432,7 +432,7 @@ class TaskBuilder(object):
         project = project_info['name']
 
         # Try to match with existing
-        assrs = project_info['assessors']
+        assrs = project_info['assessors'].copy()
         assrs = [x for x in assrs if x['SESSION'] == session]
         assrs = [x for x in assrs if x['PROCTYPE'] == processor.proctype]
         for a in assrs:
