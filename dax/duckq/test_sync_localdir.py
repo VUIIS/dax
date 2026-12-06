@@ -29,6 +29,10 @@ def run(rootdir, project):
     d_assessors = _load_localdir(rootdir, project)
     print(f'dir:{len(d_assessors)}')
 
+
+    print(d_assessors['ASSR'].str.split('-x-'))
+
+
     d_assessors['PROCTYPE'] = d_assessors['ASSR'].str.split('-x-').at[3]
     print(d_assessors['PROCTYPE'] )
 
