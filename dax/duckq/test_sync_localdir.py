@@ -68,7 +68,7 @@ def _load_localdir(rootdir, project):
 def _load_localdir_subject_assessors(rootdir, project, subject):
     data = []
 
-    assessors = os.listdir(f'{rootdir}/projets/{project}/ASSESSORS/{subject}')
+    assessors = os.listdir(f'{rootdir}/projects/{project}/ASSESSORS/{subject}')
 
     for assessor in assessors:
         print(f'_load_localdir_assessor:{assessor}')
