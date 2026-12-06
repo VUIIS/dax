@@ -30,28 +30,28 @@ def run(rootdir, project):
     print(f'dir:{len(d_assessors)}')
 
     # Show duplicates in tsv
-    dupes = t_assessors[t_assessors.duplicated(subset=['PROCTYPE', 'INPUTS'], keep=False)]
-    if not dupes:
+    t_dupes = t_assessors[t_assessors.duplicated(subset=['PROCTYPE', 'INPUTS'], keep=False)]
+    if len(t_dupes) == 0:
         print('no duplicates in tsv')
     else:
         print('tsv duplicates')
-        print(dupes)
+        print(t_dupes)
 
     # Show duplicates in q
-    dupes = q_assessors[q_assessors.duplicated(subset=['PROCTYPE', 'INPUTS'], keep=False)]
-    if not dupes:
+    q_dupes = q_assessors[q_assessors.duplicated(subset=['PROCTYPE', 'INPUTS'], keep=False)]
+    if len(q_dupes) == 0:
         print('no duplicates in taskqueue')
     else:
         print('taskqueue duplicates')
-        print(dupes)
+        print(q_dupes)
 
     # Show duplicates in d
-    dupes = d_assessors[d_assessors.duplicated(subset=['PROCTYPE', 'INPUTS'], keep=False)]
-    if not dupes:
+    d_dupes = d_assessors[d_assessors.duplicated(subset=['PROCTYPE', 'INPUTS'], keep=False)]
+    if len(d_dupes) == 0:
         print('no duplicates in localdir')
     else:
         print('localdir duplicates')
-        print(dupes)
+        print(d_dupes)
 
 
 def _load_tsv(rootdir, project):
