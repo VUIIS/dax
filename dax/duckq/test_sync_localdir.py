@@ -29,6 +29,12 @@ def run(rootdir, project):
     d_assessors = _load_localdir(rootdir, project)
     print(f'dir:{len(d_assessors)}')
 
+    d_assessors['PROCTYPE'] = d_assessors['ASSR'].str.split('-x-').at[3]
+    print(d_assessors['PROCTYPE'] )
+
+    q_assessors['PROCTYPE'] = q_assessors['ASSR'].str.split('-x-').at[3]
+    print(q_assessors['PROCTYPE'] )
+
     # Show duplicates in tsv
     t_dupes = t_assessors[t_assessors.duplicated(subset=['PROCTYPE', 'INPUTS'], keep=False)]
     if len(t_dupes) == 0:
@@ -38,7 +44,7 @@ def run(rootdir, project):
         print(t_dupes)
 
     # Show duplicates in q
-    q_dupes = q_assessors[q_assessors.duplicated(subset=['PROCTYPE', 'INPUTS'], keep=False)]
+    q_dupes = q_assessors[q_assessors.duplicated(subset=['PROCTYPE', 'INPUTLIST'], keep=False)]
     if len(q_dupes) == 0:
         print('no duplicates in taskqueue')
     else:
@@ -46,7 +52,7 @@ def run(rootdir, project):
         print(q_dupes)
 
     # Show duplicates in d
-    d_dupes = d_assessors[d_assessors.duplicated(subset=['PROCTYPE', 'INPUTS'], keep=False)]
+    d_dupes = d_assessors[d_assessors.duplicated(subset=['PROCTYPE', 'INPUTLIST'], keep=False)]
     if len(d_dupes) == 0:
         print('no duplicates in localdir')
     else:
