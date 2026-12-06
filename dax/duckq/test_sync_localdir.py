@@ -39,7 +39,7 @@ def run(rootdir, project):
     else:
         print('tsv duplicates')
         t_dupes = t_dupes.sort_values(by=['ASSR'])
-        print(t_dupes)
+        print(t_dupes[['ASSR', 'PROCSTATUS']])
 
     # Show duplicates in q
     q_dupes = q_assessors[q_assessors.duplicated(subset=['PROCTYPE', 'INPUTLIST'], keep=False)]
@@ -48,7 +48,7 @@ def run(rootdir, project):
     else:
         print('taskqueue duplicates')
         q_dupes = q_dupes.sort_values(by=['ASSR'])
-        print(q_dupes)
+        print(q_dupes[['ASSR', 'PROCSTATUS']])
 
     # Show duplicates in d
     d_dupes = d_assessors[d_assessors.duplicated(subset=['PROCTYPE', 'INPUTLIST'], keep=False)]
@@ -57,7 +57,7 @@ def run(rootdir, project):
     else:
         print('localdir duplicates')
         d_dupes = d_dupes.sort_values(by=['ASSR'])
-        print(d_dupes)
+        print(d_dupes[['ASSR', 'PROCSTATUS']])
 
 
 def _load_tsv(rootdir, project):
