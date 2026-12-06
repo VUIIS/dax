@@ -99,9 +99,8 @@ def _load_info(filename):
         rows = f.readlines()
 
     for r in rows:
-        (k, v) = r.strip().replace('=', ',').split(',')
+        (k, v) = r.split('=', 1)
         info[k] = v
-   
 
     return info
 
