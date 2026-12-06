@@ -30,7 +30,7 @@ def run(rootdir, project):
 
 
 def _load_tsv(rootdir, project):
-    filename = f'{rootdir}/projects/{projects}/DAX/assessors.tsv'
+    filename = f'{rootdir}/projects/{project}/DAX/assessors.tsv'
 
     df = pd.read_csv(filename, sep="\t" ).fillna('')
 
