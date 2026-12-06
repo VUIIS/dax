@@ -31,13 +31,14 @@ def run(rootdir, project):
 
     # Show duplicates in tsv
     print('tsv duplicates')
-    t_assessors = t_assessors[t_assessors.duplicated(subset=['PROCTYPE', 'INPUTS'], keep=False)]
+    dupes = t_assessors[t_assessors.duplicated(subset=['PROCTYPE', 'INPUTS'], keep=False)]
+    print(dupes)
 
 
 def _load_tsv(rootdir, project):
     filename = f'{rootdir}/projects/{project}/DAX/assessors.tsv'
 
-    df = pd.read_csv(filename, sep="\t" ).fillna('')
+    df = pd.read_csv(filename, sep="\t", dtype=str)
 
     return df
 
