@@ -38,7 +38,7 @@ def _load_tsv(rootdir, project):
 
 
 def _load_taskqueue(rootdir, project):
-    filename = f'{rootdir}/projects/db/dax.duckdb'
+    filename = f'{rootdir}/db/dax.duckdb'
 
     df = TaskQueue(filename).load_taskqueue()
 
