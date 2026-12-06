@@ -95,16 +95,13 @@ def _load_info(filename):
     rows = []
 
     # Load from .txt file
-    try:
-        with open(filename) as f:
-            rows = f.readlines()
+    with open(filename) as f:
+        rows = f.readlines()
 
-        for r in rows:
-            (k, v) = r.strip().replace('=', ',').split(',')
-            info[k] = v
-    except ValueError:
-        logger.error(f'cannot load file:{filename}')
-        return {}
+    for r in rows:
+        (k, v) = r.strip().replace('=', ',').split(',')
+        info[k] = v
+   
 
     return info
 
