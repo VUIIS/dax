@@ -211,7 +211,7 @@ class TaskLauncher(object):
         done_list = [x for x in records if x['PROCSTATUS'] in DONE_STATUSES]
 
         if not done_list:
-            logger.debug('no done tasks to archive')
+            logger.info('no tasks ready to archive')
             return
 
         logger.info(f'{len(done_list)} tasks ready to archive')
