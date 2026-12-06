@@ -83,19 +83,29 @@ def _load_localdir_scan(rootdir, project, subject, session, scan):
 
 
 def _load_localdir_assessor(rootdir, project, subject, assessor):
-    filename = f'{rootdir}/projects/{project}/ASSESSORS/{subject}/{assessor}/dax.txt'
+    info = {}
+    dax_file = f'{rootdir}/projects/{project}/ASSESSORS/{subject}/{assessor}/dax.txt'
+    res_file = f'{rootdir}/projects/{project}/ASSESSORS/{subject}/{assessor}/results.txt'
 
-    if not os.path.exists(filename):
-        filename = f'{rootdir}/projects/{project}/ASSESSORS/{subject}/{assessor}/results.txt'
+    if os.path.exists(dax_file):
+        info = _load_info(dax_file)
+    elif os.path.exists(res_file):
+        info = _load_info(res_file)
+    else:
+        info =  {
+            'PROJECT': project,
+            'ASSR': assessor,
+            'PROCSTATUS':'RUNNING',
+        }    
 
-    print(f'_load_info:{filename}')
-    info = _load_info(filename)
     return info
 
 
 def _load_info(filename):
     info = {}
     rows = []
+
+    print(f'_load_info:{filename}')
 
     # Load from .txt file
     with open(filename) as f:
