@@ -85,6 +85,9 @@ def _load_localdir_scan(rootdir, project, subject, session, scan):
 def _load_localdir_assessor(rootdir, project, subject, assessor):
     filename = f'{rootdir}/projects/{project}/ASSESSORS/{subject}/{assessor}/dax.txt'
 
+    if not os.path.exists(filename):
+        filename = f'{rootdir}/projects/{project}/ASSESSORS/{subject}/{assessor}/results.txt'
+
     print(f'_load_info:{filename}')
     info = _load_info(filename)
     return info
