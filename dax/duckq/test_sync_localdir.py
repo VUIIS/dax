@@ -21,12 +21,17 @@ from dax.duckq.taskqueue import TaskQueue
 def run(rootdir, project):
     # Load each source
     t_assessors = _load_tsv(rootdir, project)
-    q_assessors = _load_taskqueue(rootdir, project)
-    d_assessors = _load_localdir(rootdir, project)
-
     print(f'tsv:{len(t_assessors)}')
+
+    q_assessors = _load_taskqueue(rootdir, project)
     print(f'queue:{len(q_assessors)}')
+
+    d_assessors = _load_localdir(rootdir, project)
     print(f'dir:{len(d_assessors)}')
+
+    # Show duplicates in tsv
+    print('tsv duplicates')
+    t_assessors = t_assessors[t_assessors.duplicated(subset=['PROCTYPE', 'INPUTS'], keep=False)]
 
 
 def _load_tsv(rootdir, project):
@@ -54,7 +59,7 @@ def _load_localdir(rootdir, project):
     subjects = os.listdir(f'{rootdir}/projects/{project}/ASSESSORS')
     subjects = [x for x in subjects if not x.startswith('.')]
 
-    print(f'_load_localdir:{len(subjects)} subjects loaded')
+    #print(f'_load_localdir:{len(subjects)} subjects loaded')
 
     for subject in subjects:
         assessors = _load_localdir_subject_assessors(rootdir, project, subject)
@@ -71,7 +76,7 @@ def _load_localdir_subject_assessors(rootdir, project, subject):
     assessors = os.listdir(f'{rootdir}/projects/{project}/ASSESSORS/{subject}')
 
     for assessor in assessors:
-        print(f'_load_localdir_assessor:{assessor}')
+        #print(f'_load_localdir_assessor:{assessor}')
         data.append(_load_localdir_assessor(rootdir, project, subject, assessor))
 
     return data
@@ -105,7 +110,7 @@ def _load_info(filename):
     info = {}
     rows = []
 
-    print(f'_load_info:{filename}')
+    #print(f'_load_info:{filename}')
 
     # Load from .txt file
     with open(filename) as f:
