@@ -151,15 +151,14 @@ def _load_info(filename):
 def _import_localdir_assessors(rootdir, project):
     # import from localdir to tsv, skip any already existing, only new
     local_list = glob.glob(f'{rootdir}/projects/{project}/ASSESSORS/*/*')
-
     print(f'{len(local_list)} assessors found in local directory')
+    print(local_list)
 
     tsv_list = list(_load_tsv(rootdir, project).ASSR)
-
     print(f'{len(tsv_list)} assessors found in .tsv file')
+    print(tsv_list)
 
     need_import = list(set(local_list) - set(tsv_list))
-
     print(f'{len(need_import)} assessors need import from local directory to .tsv file')
 
 
