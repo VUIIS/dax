@@ -167,10 +167,10 @@ def _import_assessor_localdir(rootdir, info):
         info['TIMEREQ'] = info.get('WALLTIME', '')
 
     if 'JOBSTARTTIME' not in info:
-        info['JOBSTARTTIME'] = info['JOBSTART']
+        info['JOBSTARTTIME'] = info.get('JOBSTART', '')
 
     if 'JOBENDTIME' not in info:
-        info['JOBENDTIME'] = info['JOBEND']
+        info['JOBENDTIME'] = info.get('JOBEND', '')
 
     if 'INPUTS' not in info:
         info['INPUTS'] = info['INPUTLIST']  
