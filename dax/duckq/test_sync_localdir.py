@@ -153,9 +153,9 @@ def _load_info(filename):
 
 def _import_assessor_localdir(rootdir, info):
 
-    print(info)
+    #print(info)
 
-    print('filling info')
+    #print('filling info')
 
     if 'SUBJECT' not in info:
         info['SUBJECT'] = info['ASSR'].split('-x-')[1] 
@@ -181,7 +181,7 @@ def _import_assessor_localdir(rootdir, info):
     if 'PROCVERSION' not in info:
         info['PROCVERSION'] = info.get('YAMLFILE', '')
 
-    print(info)
+    #print(info)
     print(f'TBD:calling add_assessor_localdir:{rootdir}:{info["ASSR"]}')
     #add_assessor_localdir(rootdir, info)
 
@@ -209,6 +209,7 @@ def _import_localdir_assessors(rootdir, project):
 
         # Try to complete info with taskq
         try:
+            print(dfq[dfq.ASSR == x])
             rec = dfq[dfq.ASSR == x][0]
             print('matched taskq record')
             print(rec)
