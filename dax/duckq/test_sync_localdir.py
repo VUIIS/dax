@@ -172,8 +172,8 @@ def _import_localdir_assessors(rootdir, project):
         subject = x.split('-x-')[1]
         print(f'calling load_assessor_localdir:{x}')
         info = _load_localdir_assessor(rootdir, project, subject, x)
-        print(f'TBD:_import_assessor_localdir:{info["ASSR"]}')
-        #_import_assessor_localdir(rootdir, info)
+        print(f'calling _import_assessor_localdir:{info["ASSR"]}')
+        _import_assessor_localdir(rootdir, info)
 
 
 def _cleanup_localdir_assessors(rootdir, project):
