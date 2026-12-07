@@ -64,32 +64,18 @@ def run(rootdir, project):
             print(f'{i}:nope:{row}')
             continue
 
-    #for v in ['Baseline', 'Month08', 'Month16', 'Month24']:
-    for r in ['run1', 'run2']:
-        print(f'Baseline-{r}')
-        assessors = df[(df['run'] == r) & (df['ASSR'].str.contains('a-x-fmri_rest_denoise_v1-x-'))]
-        for i, row in assessors.iterrows():
-            print(row['ASSR'])
+        df.loc[(df['run'] == r) & (df['ASSR'].str.contains('a-x-fmri_rest_denoise_v1-x-')), 'visit'] = 'Baseline'
+        df.loc[(df['run'] == r) & (df['ASSR'].str.contains('a-x-fmri_rest_denoise_v1-x-')), 'visit'] = 'Month08'
+        df.loc[(df['run'] == r) & (df['ASSR'].str.contains('c-x-fmri_rest_denoise_v1-x-')), 'visit'] = 'Month16'
+        df.loc[(df['run'] == r) & (df['ASSR'].str.contains('d-x-fmri_rest_denoise_v1-x-')), 'visit'] = 'Month24'
 
-        print(f'Month08-{r}')
-        assessors = df[(df['run'] == r) & (df['ASSR'].str.contains('b-x-fmri_rest_denoise_v1-x-'))]
-        for i, row in assessors.iterrows():
-            print(row['ASSR'])
-
-        print(f'Month16-{r}')
-        assessors = df[(df['run'] == r) & (df['ASSR'].str.contains('c-x-fmri_rest_denoise_v1-x-'))]
-        for i, row in assessors.iterrows():
-            print(row['ASSR'])
-
-        print(f'Month24-{r}')
-        assessors = df[(df['run'] == r) & (df['ASSR'].str.contains('d-x-fmri_rest_denoise_v1-x-'))]
-        for i, row in assessors.iterrows():
-            print(row['ASSR'])
-
-        print(f'Triggered-{r}')
-        assessors = df[(df['run'] == r) & (df['ASSR'].str.contains('e-x-fmri_rest_denoise_v1-x-'))]
-        for i, row in assessors.iterrows():
-            print(row['ASSR'])
+    for v in ['Baseline', 'Month08', 'Month16', 'Month24']:
+        for r in ['run1', 'run2']:
+            filename = f'fmri_rest_denoise-{v}-{r}.txt'
+            print(filename)
+            with open(filename) as f:
+                for i, row in df[(df['run'] == r) & (df['visit'] == v)].iterrows():
+                    f.write(row['ASSR']+'\n')
 
 
 def _load(tsvdir):
