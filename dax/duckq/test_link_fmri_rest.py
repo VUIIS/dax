@@ -53,14 +53,13 @@ def run(rootdir, project):
     )
 
     df = df[['ASSR',  'SCANTYPE', 'SCANID', 'assr_rest', ]]
+    df['run'] = ''
 
     for i, row in df.iterrows():
-        run = ''
         if row['SCANTYPE'] == 'fMRI_REST1':
-            run = 'run1'
-            row['run'] = 'run1'
+            df.loc[i, 'run'] = 'run1'
         elif row['SCANTYPE'] == 'fMRI_REST2':
-            row['run'] = 'run2'
+            df.loc[i, 'run'] = 'run2'
         else:
             print(f'{i}:nope:{row}')
             continue
