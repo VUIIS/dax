@@ -183,6 +183,7 @@ def _import_assessor_localdir(rootdir, info):
 
     #print(info)
     print(f'TBD:calling add_assessor_localdir:{rootdir}:{info["ASSR"]}')
+    print(info)
     #add_assessor_localdir(rootdir, info)
 
 
@@ -218,35 +219,35 @@ def _copy_taskqueue_info(rec, info):
     assr = info['ASSR']
 
     if 'INPUTLIST' not in info:
-        print(f'copying INPUTLIST:{assr}')
+        #print(f'copying INPUTLIST:{assr}')
         info['INPUTLIST'] = rec['INPUTLIST']
 
     if 'PROCSTATUS' not in info:
-        print(f'copying PROCSTATUS:{assr}')
+        #print(f'copying PROCSTATUS:{assr}')
         info['PROCSTATUS'] = rec['PROCSTATUS']
 
     if 'VAR2VAL' not in info:
-        print(f'copying VAR2VAL:{assr}')
+        #print(f'copying VAR2VAL:{assr}')
         info['VAR2VAL'] = rec['VAR2VAL']
 
     if 'USERINPUTS' not in info:
-        print(f'copying USERINPUTS:{assr}')
+        #print(f'copying USERINPUTS:{assr}')
         info['USERINPUTS'] = rec['USERINPUTS']
 
     if 'WALLTIME' not in info:
-        print(f'copying WALLTIME:{assr}')
+        #print(f'copying WALLTIME:{assr}')
         info['WALLTIME'] = rec['WALLTIME']
 
     if 'MEMREQ' not in info:
-        print(f'copying MEMREQ:{assr}')
+        #print(f'copying MEMREQ:{assr}')
         info['MEMREQ'] = rec['MEMREQ']
 
     if 'JOBID' not in info:
-        print(f'copying JOBID:{assr}')
+        #print(f'copying JOBID:{assr}')
         info['JOBID'] = rec['JOBID']
 
     if 'YAMLFILE' not in info:
-        print(f'copying YAMLFILE:{assr}')
+        #print(f'copying YAMLFILE:{assr}')
         info['YAMLFILE'] = rec['YAMLFILE']
 
     return info
