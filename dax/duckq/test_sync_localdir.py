@@ -210,7 +210,7 @@ def _import_localdir_assessors(rootdir, project):
         # Try to complete info with taskq
         try:
             print(dfq[dfq.ASSR == x])
-            rec = dfq[dfq.ASSR == x][0]
+            rec = dfq.loc[dfq.ASSR == x].iloc[0]
             print('matched taskq record')
             print(rec)
         except Exception as err:
