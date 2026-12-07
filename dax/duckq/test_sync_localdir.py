@@ -175,15 +175,15 @@ def _import_assessor_localdir(rootdir, info):
     if 'JOBENDTIME' not in info:
         info['JOBENDTIME'] = info.get('JOBEND', '')
 
-    if 'INPUTS' not in info:
-        info['INPUTS'] = info.get('INPUTLIST', '')
+    #if 'INPUTS' not in info:
+    #    info['INPUTS'] = info.get('INPUTLIST', '')
 
     if 'PROCVERSION' not in info:
         info['PROCVERSION'] = info.get('YAMLFILE', '')
 
     #print(info)
     print(f'TBD:calling add_assessor_localdir:{rootdir}:{info["ASSR"]}')
-    print(info)
+    #print(info)
     #add_assessor_localdir(rootdir, info)
 
 
