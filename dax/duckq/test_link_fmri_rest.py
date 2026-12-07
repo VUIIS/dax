@@ -64,7 +64,7 @@ def run(rootdir, project):
             run = 'run2'
 
         # Set run
-        df.loc[i, 'run'] = 'run1'
+        df.loc[i, 'run'] = run
 
         # Get visit
         visit = 'UNKNOWN'
