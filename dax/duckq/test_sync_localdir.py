@@ -161,7 +161,7 @@ def _import_localdir_assessors(rootdir, project):
     print(f'{len(need_import)} assessors need import from local directory to .tsv file')
 
     for n in need_import:
-        print(n)
+        print(f'NEED IMPORT:{n}')
 
 
 if __name__ == '__main__':
