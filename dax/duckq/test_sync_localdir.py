@@ -152,7 +152,10 @@ def _load_info(filename):
 
 
 def _import_assessor_localdir(rootdir, info):
-    print(f'TBD:calling add_assessor_localdir:{rootdir}:{info["ASSR"]}')
+
+    print(info)
+
+    print('filling info')
 
     if 'SUBJECT' not in info:
         info['SUBJECT'] = info['ASSR'].split('-x-')[1] 
@@ -179,6 +182,7 @@ def _import_assessor_localdir(rootdir, info):
         info['PROCVERSION'] = info['YAMLFILE']
 
     print(info)
+    print(f'TBD:calling add_assessor_localdir:{rootdir}:{info["ASSR"]}')
     #add_assessor_localdir(rootdir, info)
 
 
