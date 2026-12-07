@@ -202,23 +202,54 @@ def _import_localdir_assessors(rootdir, project):
     dfq = _load_taskqueue(rootdir, project)
 
     for x in import_list:
-
         subject = x.split('-x-')[1]
-        print(f'calling load_assessor_localdir:{x}')
         info = _load_localdir_assessor(rootdir, project, subject, x)
 
         # Try to complete info with taskq
         try:
-            print(dfq[dfq.ASSR == x])
             rec = dfq.loc[dfq.ASSR == x].iloc[0]
-            print('matched taskq record')
-            print(rec)
+            info = _copy_taskqueue_info(rec, info)
         except Exception as err:
-            print(f'failed to match:{err}')
             pass
 
-        print(f'calling _import_assessor_localdir:{info["ASSR"]}')
         _import_assessor_localdir(rootdir, info)
+
+def _copy_taskqueue_info(rec, info):
+    assr = info['ASSR']
+
+    if 'INPUTLIST' not in info:
+        print(f'copying INPUTLIST:{assr}')
+        info['INPUTLIST'] = rec['INPUTLIST']
+
+    if 'PROCSTATUS' not in info:
+        print(f'copying PROCSTATUS:{assr}')
+        info['PROCSTATUS'] = rec['PROCSTATUS']
+
+    if 'VAR2VAL' not in info:
+        print(f'copying VAR2VAL:{assr}')
+        info['VAR2VAL'] = rec['VAR2VAL']
+
+    if 'USERINPUTS' not in info:
+        print(f'copying USERINPUTS:{assr}')
+        info['USERINPUTS'] = rec['USERINPUTS']
+
+    if 'WALLTIME' not in info:
+        print(f'copying WALLTIME:{assr}')
+        info['WALLTIME'] = rec['WALLTIME']
+
+    if 'MEMREQ' not in info:
+        print(f'copying MEMREQ:{assr}')
+        info['MEMREQ'] = rec['MEMREQ']
+
+    if 'JOBID' not in info:
+        print(f'copying JOBID:{assr}')
+        info['JOBID'] = rec['JOBID']
+
+    if 'YAMLFILE' not in info:
+        print(f'copying YAMLFILE:{assr}')
+        info['YAMLFILE'] = rec['YAMLFILE']
+
+    return info
 
 
 def _cleanup_localdir_assessors(rootdir, project):
