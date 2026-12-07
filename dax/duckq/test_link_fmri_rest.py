@@ -68,17 +68,17 @@ def run(rootdir, project):
     for r in ['run1', 'run2']:
         print(f'Baseline-{r}')
         assessors = df[(df['run'] == r) & (df['ASSR'].str.contains('a-x-fmri_rest_denoise_v1-x-'))]
-        for i, row in assessors.iterrows()
+        for i, row in assessors.iterrows():
             print(row['ASSR'])
 
         print(f'Month08-{r}')
         assessors = df[(df['run'] == r) & (df['ASSR'].str.contains('b-x-fmri_rest_denoise_v1-x-'))]
-        for i, row in assessors.iterrows()
+        for i, row in assessors.iterrows():
             print(row['ASSR'])
 
         print(f'Month16-{r}')
         assessors = df[(df['run'] == r) & (df['ASSR'].str.contains('c-x-fmri_rest_denoise_v1-x-'))]
-        for i, row in assessors.iterrows()
+        for i, row in assessors.iterrows():
             print(row['ASSR'])
 
         print(f'Month24-{r}')
