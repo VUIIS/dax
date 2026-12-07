@@ -146,7 +146,7 @@ def _load_info(filename):
 
     for r in rows:
         (k, v) = r.split('=', 1)
-        info[k] = v
+        info[k] = v.strip()
 
     return info
 
