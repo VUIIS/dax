@@ -150,7 +150,8 @@ def _load_info(filename):
 
 def _import_localdir_assessors(rootdir, project):
     # import from localdir to tsv, skip any already existing, only new
-    local_list = glob.glob(f'{rootdir}/projects/{project}/ASSESSORS/*/*')
+    local_paths = glob.glob(f'{rootdir}/projects/{project}/ASSESSORS/*/*')
+    local_list = [os.path.basename(x) for x in local_paths]
     print(f'{len(local_list)} assessors found in local directory')
     print(local_list)
 
