@@ -85,7 +85,7 @@ def run(rootdir, project):
         for r in ['run1', 'run2']:
             filename = f'fmri_rest_denoise-{v}-{r}.txt'
             print(filename)
-            with open(filename) as f:
+            with open(filename, 'w') as f:
                 for i, row in df[(df['run'] == r) & (df['visit'] == v)].iterrows():
                     f.write(row['ASSR']+'\n')
 
