@@ -54,36 +54,21 @@ def run(rootdir, project):
 
     df = df[['ASSR',  'SCANTYPE', 'SCANID', 'assr_rest', ]]
 
-    print(df)
-
     for i, row in df.iterrows():
         run = ''
         if row['SCANTYPE'] == 'fMRI_REST1':
             run = 'run1'
+            row['run'] = 'run1'
         elif row['SCANTYPE'] == 'fMRI_REST2':
-            run = 'run2'
+            row['run'] = 'run2'
         else:
             print(f'{i}:nope:{row}')
             continue
 
-        assr = row['ASSR']
-        #sesstype = row['SESSTYPE']
-        #print(assr, sesstype, run)
-        print(assr, run)
-
-        #os.makedirs(f'///{sesstype}-{run}', exist_ok=True)
-        #src = f'////{assr}'
-        #dst = f'//{sesstype}-{run}/{assr}'
-        #if os.path.exists(dst):
-        #    print(f'already exists {dst}')
-        #    continue
-        #elif not os.path.exists(src):
-        #    print(f'does not exist:{src}')
-        #    continue
-        #
-        #cmd = f'cp -r {src} {dst}'
-        #print(f'copying {src} to {dst}:{cmd}')
-        #os.system(cmd)
+    for r in ['run1', 'run2']:
+        print(r)
+        for i, row in df[df['run'] == r].iterrows():
+            print(row['ASSR'])
 
 
 def _load(tsvdir):
