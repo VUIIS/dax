@@ -153,6 +153,31 @@ def _load_info(filename):
 
 def _import_assessor_localdir(rootdir, info):
     print(f'TBD:calling add_assessor_localdir:{rootdir}:{info["ASSR"]}')
+
+    if 'SUBJECT' not in info:
+        info['SUBJECT'] = info['ASSR'].split('-x-')[1] 
+
+    if 'SESSION' not in info:
+        info['SESSION'] = info['ASSR'].split('-x-')[2]
+
+    if 'PROCTYPE' not in info:
+        info['PROCTYPE'] = info['ASSR'].split('-x-')[3]
+
+    if 'TIMEREQ' not in info:
+        info['TIMEREQ'] = info['WALLTIME']
+
+    if 'JOBSTARTTIME' not in info:
+        info['JOBSTARTTIME'] = info['JOBSTART']
+
+    if 'JOBENDTIME' not in info:
+        info['JOBENDTIME'] = info['JOBEND']
+
+    if 'INPUTS' not in info:
+        info['INPUTS'] = info['INPUTLIST']  
+   
+    if 'PROCVERSION' not in info:
+        info['PROCVERSION'] = info['YAMLFILE']
+
     print(info)
     #add_assessor_localdir(rootdir, info)
 
