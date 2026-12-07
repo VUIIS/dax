@@ -54,6 +54,7 @@ def run(rootdir, project):
 
     df = df[['ASSR',  'SCANTYPE', 'SCANID', 'assr_rest', ]]
     df['run'] = ''
+    df = df.sort_values(columns='ASSR')
 
     for i, row in df.iterrows():
         # Get run
