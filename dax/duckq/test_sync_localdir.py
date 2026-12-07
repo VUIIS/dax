@@ -209,10 +209,11 @@ def _import_localdir_assessors(rootdir, project):
 
         # Try to complete info with taskq
         try:
-            rec = dfq[dfq.ASSR == x['ASSR']][0]
+            rec = dfq[dfq.ASSR == x][0]
             print('matched taskq record')
             print(rec)
-        except:
+        except Exception as err:
+            print(f'failed to match:{err}')
             pass
 
         print(f'calling _import_assessor_localdir:{info["ASSR"]}')
