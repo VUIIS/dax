@@ -55,6 +55,9 @@ def run(rootdir, project):
         d_dupes = d_dupes.sort_values(by=['ASSR'])
         print(d_dupes[['ASSR', 'PROCSTATUS']])
 
+    print(f'calling _clean_localdir_assessors:{rootdir}:{project}')
+    _cleanup_localdir_assessors(rootdir, project)
+
     print(f'_import_localdir_assessors:{rootdir}:{project}')
     _import_localdir_assessors(rootdir, project)
 
@@ -157,11 +160,28 @@ def _import_localdir_assessors(rootdir, project):
     tsv_list = sorted(list(_load_tsv(rootdir, project).ASSR))
     print(f'{len(tsv_list)} assessors found in .tsv file')
 
-    need_import = sorted(list(set(local_list) - set(tsv_list)))
-    print(f'{len(need_import)} assessors need import from local directory to .tsv file')
+    import_list = sorted(list(set(local_list) - set(tsv_list)))
+    print(f'{len(import_list)} assessors need import from local directory to .tsv file')
 
-    for n in need_import:
-        print(f'NEED IMPORT:{n}')
+    for x in import_list:
+        print(f'NEED IMPORT:{x}')
+
+
+def _cleanup_localdir_assessors(rootdir, project):
+    # clean from localdir any failed jobs not in 
+    local_paths = glob.glob(f'{rootdir}/projects/{project}/ASSESSORS/*/*')
+    local_paths = [x for x in local_paths if os.path.exists(f'{x}/JOB_FAILED.txt')]
+    local_list = sorted([os.path.basename(x) for x in local_paths])
+    print(f'{len(local_list)} failed assessors found in local directory')
+
+    tsv_list = sorted(list(_load_tsv(rootdir, project).ASSR))
+    print(f'{len(tsv_list)} assessors found in .tsv file')
+
+    cleanup_list = sorted(list(set(local_list) - set(tsv_list)))
+    print(f'{len(cleanup_list)} assessors need cleanup')
+
+    for x in cleanup_list:
+        print(f'NEED CLEANUP:{x}')
 
 
 if __name__ == '__main__':
