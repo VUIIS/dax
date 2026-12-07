@@ -54,7 +54,6 @@ def run(rootdir, project):
 
     df = df[['ASSR',  'SCANTYPE', 'SCANID', 'assr_rest', ]]
     df['run'] = ''
-    df = df.sort_values(columns=['ASSR'])
 
     for i, row in df.iterrows():
         # Get run
@@ -80,6 +79,8 @@ def run(rootdir, project):
 
         # Set visit
         df.loc[i, 'visit'] = visit
+
+    df = df.sort_values(by=['ASSR', 'visit', 'run'])
 
     # Save file for each visit-run
     for v in ['Baseline', 'Month08', 'Month16', 'Month24']:
