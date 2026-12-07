@@ -152,8 +152,9 @@ def _load_info(filename):
 
 
 def _import_assessor_localdir(rootdir, info):
-    print(f'calling add_assessor_localdir:{rootdir}:{info["ASSR"]}')
-    add_assessor_localdir(rootdir, info)
+    print(f'TBD:calling add_assessor_localdir:{rootdir}:{info["ASSR"]}')
+    print(info)
+    #add_assessor_localdir(rootdir, info)
 
 
 def _import_localdir_assessors(rootdir, project):
