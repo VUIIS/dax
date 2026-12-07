@@ -83,12 +83,12 @@ def run(rootdir, project):
 
         print(f'Month24-{r}')
         assessors = df[(df['run'] == r) & (df['ASSR'].str.contains('d-x-fmri_rest_denoise_v1-x-'))]
-        for i, row in assessors.iterrows()
+        for i, row in assessors.iterrows():
             print(row['ASSR'])
 
         print(f'Triggered-{r}')
         assessors = df[(df['run'] == r) & (df['ASSR'].str.contains('e-x-fmri_rest_denoise_v1-x-'))]
-        for i, row in assessors.iterrows()
+        for i, row in assessors.iterrows():
             print(row['ASSR'])
 
 
