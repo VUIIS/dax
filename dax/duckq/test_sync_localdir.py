@@ -59,6 +59,9 @@ def run(rootdir, project):
         d_dupes = d_dupes.sort_values(by=['ASSR'])
         print(d_dupes[['ASSR', 'PROCSTATUS']])
 
+    print(f'_import_localdir_assessors:{rootdir}:{project}')
+    _import_localdir_assessors(rootdir, project)
+
 
 def _load_tsv(rootdir, project):
     filename = f'{rootdir}/projects/{project}/DAX/assessors.tsv'
@@ -149,9 +152,25 @@ def _load_info(filename):
     return info
 
 
+def _import_localdir_assessors(rootdir, project):
+    # import from localdir to tsv, skip any already existing, only new
+    local_list = glob.glob(f'{rootdir}/projects/{project}/ASSESSORS/*/*')
+
+    print(f'{len(local_list)} assessors found in local directory')
+
+    tsv_list = list(_load_tsv(rootdir, project).ASSR)
+
+    print(f'{len(tsv_list)} assessors found in .tsv file')
+
+    need_import = list(set(local_list) - set(tsv_list))
+
+    print(f'{len(need_import)} assessors need import from local directory to .tsv file')
+
+
 if __name__ == '__main__':
     rootdir = os.environ["DAXROOTDIR"]
     project = sys.argv[1]
 
     print(rootdir, project)
+
     run(rootdir, project)
