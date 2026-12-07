@@ -182,7 +182,7 @@ def _cleanup_localdir_assessors(rootdir, project):
 
     for x in cleanup_list:
         subject = x.split('-x-')[1]
-        print(f'{rootdir}/projects/{project}/ASSESSORS/{subject}/{x}'
+        print(f'{rootdir}/projects/{project}/ASSESSORS/{subject}/{x}')
 
 
 if __name__ == '__main__':
