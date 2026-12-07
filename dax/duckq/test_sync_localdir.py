@@ -37,7 +37,7 @@ def run(rootdir, project):
     if len(t_dupes) == 0:
         print('no duplicates in tsv')
     else:
-        print('tsv duplicates')
+        print(f'tsv duplicates:{len(t_dupes)}')
         t_dupes = t_dupes.sort_values(by=['ASSR'])
         print(t_dupes[['ASSR', 'PROCSTATUS']])
 
@@ -46,7 +46,7 @@ def run(rootdir, project):
     if len(q_dupes) == 0:
         print('no duplicates in taskqueue')
     else:
-        print('taskqueue duplicates')
+        print(f'taskqueue duplicates:{len(q_dupes)}')
         q_dupes = q_dupes.sort_values(by=['ASSR'])
         print(q_dupes[['ASSR', 'PROCSTATUS']])
 
@@ -55,7 +55,7 @@ def run(rootdir, project):
     if len(d_dupes) == 0:
         print('no duplicates in localdir')
     else:
-        print('localdir duplicates')
+        print(f'localdir duplicates:{len(d_dupes)}')
         d_dupes = d_dupes.sort_values(by=['ASSR'])
         print(d_dupes[['ASSR', 'PROCSTATUS']])
 
