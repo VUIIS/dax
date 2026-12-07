@@ -168,7 +168,7 @@ def _import_localdir_assessors(rootdir, project):
 
 
 def _cleanup_localdir_assessors(rootdir, project):
-    # clean from localdir any failed jobs not in 
+    # clean from localdir any failed jobs not in tsv
     local_paths = glob.glob(f'{rootdir}/projects/{project}/ASSESSORS/*/*')
     local_paths = [x for x in local_paths if os.path.exists(f'{x}/JOB_FAILED.txt')]
     local_list = sorted([os.path.basename(x) for x in local_paths])
@@ -181,7 +181,7 @@ def _cleanup_localdir_assessors(rootdir, project):
     print(f'{len(cleanup_list)} assessors need cleanup')
 
     for x in cleanup_list:
-        print(f'NEED CLEANUP:{x}')
+        print(x)
 
 
 if __name__ == '__main__':
