@@ -176,8 +176,8 @@ def _import_assessor_localdir(rootdir, info):
         info['JOBENDTIME'] = info.get('JOBEND', '')
 
     if 'INPUTS' not in info:
-        info['INPUTS'] = info['INPUTLIST']  
-   
+        info['INPUTS'] = info.get('INPUTLIST', '')
+
     if 'PROCVERSION' not in info:
         info['PROCVERSION'] = info['YAMLFILE']
 
@@ -198,10 +198,23 @@ def _import_localdir_assessors(rootdir, project):
     import_list = sorted(list(set(local_list) - set(tsv_list)))
     print(f'{len(import_list)} assessors need import from local directory to .tsv file')
 
+    # Get q assessors to help complete records
+    dfq = _load_taskqueue(rootdir, project)
+
     for x in import_list:
+
         subject = x.split('-x-')[1]
         print(f'calling load_assessor_localdir:{x}')
         info = _load_localdir_assessor(rootdir, project, subject, x)
+
+        # Try to complete info with taskq
+        try:
+            rec = dfq[dfq.ASSR == x['ASSR']][0]
+            print('matched taskq record')
+            print(rec)
+        except:
+            pass
+
         print(f'calling _import_assessor_localdir:{info["ASSR"]}')
         _import_assessor_localdir(rootdir, info)
 
