@@ -56,19 +56,31 @@ def run(rootdir, project):
     df['run'] = ''
 
     for i, row in df.iterrows():
+        # Get run
+        run = 'UNKNOWN'
         if row['SCANTYPE'] == 'fMRI_REST1':
-            df.loc[i, 'run'] = 'run1'
+            run = 'run1'
         elif row['SCANTYPE'] == 'fMRI_REST2':
-            df.loc[i, 'run'] = 'run2'
-        else:
-            print(f'{i}:nope:{row}')
-            continue
+            run = 'run2'
 
-        df.loc[(df['run'] == r) & (df['ASSR'].str.contains('a-x-fmri_rest_denoise_v1-x-')), 'visit'] = 'Baseline'
-        df.loc[(df['run'] == r) & (df['ASSR'].str.contains('a-x-fmri_rest_denoise_v1-x-')), 'visit'] = 'Month08'
-        df.loc[(df['run'] == r) & (df['ASSR'].str.contains('c-x-fmri_rest_denoise_v1-x-')), 'visit'] = 'Month16'
-        df.loc[(df['run'] == r) & (df['ASSR'].str.contains('d-x-fmri_rest_denoise_v1-x-')), 'visit'] = 'Month24'
+        # Set run
+        df.loc[i, 'run'] = 'run1'
 
+        # Get visit
+        visit = 'UNKNOWN'
+        if 'a-x-fmri_rest_denoise_v1-x-' in row['ASSR']:
+            visit = 'Baseline'
+        elif 'b-x-fmri_rest_denoise_v1-x-' in row['ASSR']:
+            visit = 'Month08'
+        elif 'c-x-fmri_rest_denoise_v1-x-' in row['ASSR']:
+            visit = 'Month16'
+        elif 'd-x-fmri_rest_denoise_v1-x-' in row['ASSR']:
+            visit = 'Month24'
+
+        # Set visit
+        df.loc[i, 'visit'] = visit
+
+    # Save file for each visit-run
     for v in ['Baseline', 'Month08', 'Month16', 'Month24']:
         for r in ['run1', 'run2']:
             filename = f'fmri_rest_denoise-{v}-{r}.txt'
