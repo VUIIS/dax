@@ -179,7 +179,7 @@ def _import_assessor_localdir(rootdir, info):
         info['INPUTS'] = info.get('INPUTLIST', '')
 
     if 'PROCVERSION' not in info:
-        info['PROCVERSION'] = info['YAMLFILE']
+        info['PROCVERSION'] = info.get('YAMLFILE', '')
 
     print(info)
     print(f'TBD:calling add_assessor_localdir:{rootdir}:{info["ASSR"]}')
