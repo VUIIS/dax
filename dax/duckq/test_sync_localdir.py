@@ -5,7 +5,7 @@ import pandas as pd
 
 from dax.duckq.projectinfo import load_localdir
 from dax.duckq.taskqueue import TaskQueue
-
+from dax.duckq.projectinfo import add_assessor_localdir
 
 # Compare assessors.tsv to localdir
 # Compare assessors in duckdb taskqueue to assessors.tsv
@@ -151,6 +151,11 @@ def _load_info(filename):
     return info
 
 
+def _import_assessor_localdir(rootdir, info):
+    print(f'calling add_assessor_localdir:{rootdir}:{info["ASSR"]}')
+    add_assessor_localdir(rootdir, info)
+
+
 def _import_localdir_assessors(rootdir, project):
     # import from localdir to tsv, skip any already existing, only new
     local_paths = glob.glob(f'{rootdir}/projects/{project}/ASSESSORS/*/*')
@@ -164,7 +169,11 @@ def _import_localdir_assessors(rootdir, project):
     print(f'{len(import_list)} assessors need import from local directory to .tsv file')
 
     for x in import_list:
-        print(f'NEED IMPORT:{x}')
+        subject = x.split('-x-')[1]
+        print(f'calling load_assessor_localdir:{x}')
+        info = _load_localdir_assessor(rootdir, project, subject, x)
+        print(f'TBD:_import_assessor_localdir:{info["ASSR"]}')
+        #_import_assessor_localdir(rootdir, info)
 
 
 def _cleanup_localdir_assessors(rootdir, project):
@@ -192,3 +201,8 @@ if __name__ == '__main__':
     print(rootdir, project)
 
     run(rootdir, project)
+
+ 
+# Run cleanup list with:
+# xargs -d '\n' rm -rf < ~/jobfailed_to_be_deleted.txt 
+
