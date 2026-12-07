@@ -52,7 +52,7 @@ def run(rootdir, project):
         right_on='assr_path'
     )
 
-    df = df[['SESSION', 'ASSR', 'assr_rest', 'SCANID', 'SCANTYPE']]
+    df = df[['ASSR',  'SCANTYPE', 'SCANID', 'assr_rest', ]]
 
     print(df)
 
@@ -67,8 +67,9 @@ def run(rootdir, project):
             continue
 
         assr = row['ASSR']
-        sesstype = row['SESSTYPE']
-        print(assr, sesstype, run)
+        #sesstype = row['SESSTYPE']
+        #print(assr, sesstype, run)
+        print(assr, run)
 
         #os.makedirs(f'///{sesstype}-{run}', exist_ok=True)
         #src = f'////{assr}'
@@ -103,13 +104,13 @@ def _read_tsv(filename):
 
 def get_scan_rest(row):
     row['RESTSCAN'] = row['INPUTS'].get('scan_rest')
-    row['scan_rest'] = row['RESTSCAN'].split('/'[-1])
+    row['scan_rest'] = row['RESTSCAN'].split('/')[-1]
     return row
 
 
 def get_assr_rest(row):
     row['RESTASSR'] = row['INPUTS'].get('assr_rest')
-    row['assr_rest'] = row['RESTASSR'].split('/'[-1])
+    row['assr_rest'] = row['RESTASSR'].split('/')[-1]
     return row
 
 
