@@ -164,7 +164,7 @@ def _import_assessor_localdir(rootdir, info):
         info['PROCTYPE'] = info['ASSR'].split('-x-')[3]
 
     if 'TIMEREQ' not in info:
-        info['TIMEREQ'] = info['WALLTIME']
+        info['TIMEREQ'] = info.get('WALLTIME', '')
 
     if 'JOBSTARTTIME' not in info:
         info['JOBSTARTTIME'] = info['JOBSTART']
