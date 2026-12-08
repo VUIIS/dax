@@ -126,6 +126,13 @@ class TaskQueue(object):
         with duckdb.connect(filename) as con:
             con.sql(f"DELETE FROM taskqueue WHERE ASSR = '{assr}'")
 
+    def delete_deleteme(self, assr):
+        filename = self._filename
+
+        with duckdb.connect(filename) as con:
+            con.sql("DELETE FROM taskqueue WHERE PROCSTATUS = 'DELETEME'")
+
+
     def set_task(self, task):
         filename = self._filename
         logger.debug(f'setting task in duckdb:{task}:{filename}')
