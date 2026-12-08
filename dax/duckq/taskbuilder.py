@@ -392,13 +392,18 @@ class TaskBuilder(object):
             logger.debug(f'adding task to queue:{info['ASSR']}')
             self._add_task(
                 project_info['name'],
+                info['SUBJECT'],
+                info['SESSION'],
                 info['ASSR'],
+                json.dumps(info['INPUTS']),
                 inputlist,
                 var2val,
                 processor.walltime_str,
                 processor.memreq_mb,
                 processor.yaml_file,
                 processor.user_inputs,
+                processor.proctype,
+                processor.procversion,
                 custom=custom
             )
 
@@ -518,13 +523,18 @@ class TaskBuilder(object):
     def _add_task(
         self,
         project,
+        subject,
+        session,
         assr,
+        inputs,
         inputlist,
         var2val,
         walltime,
         memreq,
         yamlfile,
         userinputs,
+        proctype,
+        procversion,
         custom=False
     ):
         """Create or update task record"""
@@ -534,14 +544,20 @@ class TaskBuilder(object):
         inputlist = json.dumps(inputlist)
         userinputs = json.dumps(userinputs)
 
+
         try:
             self._set_task({
                 'ASSR': assr,
+                'PROCTYPE': proctype,
+                'INPUTS': inputs,
                 'PROJECT': project,
+                'SUBJECT': subject,
+                'SESSION': session,
+                'PROCVERSION': procversion,
                 'PROCSTATUS': 'QUEUED',
                 'INPUTLIST': inputlist,
                 'VAR2VAL': var2val,
-                'WALLTIME': walltime,
+                'TIMEREQ': walltime,
                 'MEMREQ': memreq,
                 'YAMLFILE': yamlfile,
                 'USERINPUTS': userinputs,

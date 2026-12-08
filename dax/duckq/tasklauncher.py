@@ -244,7 +244,7 @@ class TaskLauncher(object):
                 'JOBNODE': task['JOBNODE'],
                 'JOBSTARTTIME': task['JOBSTART'],
                 'JOBENDTIME': task['JOBEND'],
-                'TIMEREQ': task['WALLTIME'],
+                'TIMEREQ': task['TIMEREQ'],
                 'MEMREQ': task['MEMREQ'],
                 'TIMEUSED': task['TIMEUSED'],
                 'MEMUSED': task['MEMUSED'],
@@ -482,7 +482,7 @@ class TaskLauncher(object):
         """Launch task as SLURM Job, write batch and submit. Return job id."""
         assr = task['ASSR']
         outdir = task['outdir']
-        walltime = task['WALLTIME']
+        walltime = task['TIMEREQ']
         memreq = task['MEMREQ']
         inputlist = json.loads(task['INPUTLIST'], strict=False)
         var2val = json.loads(task['VAR2VAL'].replace('\\\\', '\\'), strict=False)
