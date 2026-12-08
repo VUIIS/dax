@@ -126,7 +126,7 @@ class TaskQueue(object):
         with duckdb.connect(filename) as con:
             con.sql(f"DELETE FROM taskqueue WHERE ASSR = '{assr}'")
 
-    def delete_deleteme(self, assr):
+    def delete_deleteme(self):
         filename = self._filename
 
         with duckdb.connect(filename) as con:
