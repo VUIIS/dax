@@ -50,7 +50,7 @@ def run(rootdir, project):
         d_dupes = d_dupes.sort_values(by=['ASSR'])
         print(d_dupes[['ASSR', 'PROCSTATUS']])
 
-    print(f'orphans:{rootdir}:{project}')
+    # Show orphaned directories, no entry in .tsv
     _orphans_localdir(rootdir, project)
 
     #print(f'_import_localdir_assessors:{rootdir}:{project}')
