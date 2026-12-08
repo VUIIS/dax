@@ -35,14 +35,14 @@ def _retry(rootdir, assr):
     project, subject, _ = assr.split('-x-', 2)
     task_dir = f'{rootdir}/projects/{project}/ASSESSORS/{subject}/{assr}'
 
-    print(f'TBD:delete task dir:{task_dir}')
-    #delete_task_dirs(task_dir)
+    print(f'delete task dir:{task_dir}')
+    shutil.rmtree(task_dir)
 
     print(f'reset assessor in .tsv:{assr}')
-    #_reset_assessor(rootdir, project, assr)
+    _reset_assessor(rootdir, project, assr)
 
-    print(f'TBD:delete assessor from taskqueue:{assr}')
-    #_reset_task(rootdir, assr)
+    print(f'delete assessor from taskqueue:{assr}')
+    _reset_task(rootdir, assr)
 
 
 if __name__ == '__main__':
