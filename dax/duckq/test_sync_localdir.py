@@ -1,3 +1,4 @@
+''' Compare assessors.tsv to localdir '''
 import os, sys
 import glob
 
@@ -6,12 +7,6 @@ import pandas as pd
 from dax.duckq.projectinfo import load_localdir
 from dax.duckq.taskqueue import TaskQueue
 from dax.duckq.projectinfo import add_assessor_localdir
-
-# Compare assessors.tsv to localdir
-# Compare assessors in duckdb taskqueue to assessors.tsv
-# Delete duplicates in taskqueue (only if not in localdir)
-# Import assessors form disk that are missing in assessors.tsv,
-# also compare to taskqueue (include "DELETEME")
 
 
 def run(rootdir, project):
@@ -55,11 +50,11 @@ def run(rootdir, project):
         d_dupes = d_dupes.sort_values(by=['ASSR'])
         print(d_dupes[['ASSR', 'PROCSTATUS']])
 
-    print(f'calling _clean_localdir_assessors:{rootdir}:{project}')
-    _cleanup_localdir_assessors(rootdir, project)
+    print(f'orphans:{rootdir}:{project}')
+    _orphans_localdir(rootdir, project)
 
-    print(f'_import_localdir_assessors:{rootdir}:{project}')
-    _import_localdir_assessors(rootdir, project)
+    #print(f'_import_localdir_assessors:{rootdir}:{project}')
+    #_import_localdir_assessors(rootdir, project)
 
 
 def _load_tsv(rootdir, project):
@@ -152,38 +147,7 @@ def _load_info(filename):
 
 
 def _import_assessor_localdir(rootdir, info):
-
-    #print(info)
-
-    #print('filling info')
-
-    if 'SUBJECT' not in info:
-        info['SUBJECT'] = info['ASSR'].split('-x-')[1] 
-
-    if 'SESSION' not in info:
-        info['SESSION'] = info['ASSR'].split('-x-')[2]
-
-    if 'PROCTYPE' not in info:
-        info['PROCTYPE'] = info['ASSR'].split('-x-')[3]
-
-    if 'TIMEREQ' not in info:
-        info['TIMEREQ'] = info.get('WALLTIME', '')
-
-    if 'JOBSTARTTIME' not in info:
-        info['JOBSTARTTIME'] = info.get('JOBSTART', '')
-
-    if 'JOBENDTIME' not in info:
-        info['JOBENDTIME'] = info.get('JOBEND', '')
-
-    #if 'INPUTS' not in info:
-    #    info['INPUTS'] = info.get('INPUTLIST', '')
-
-    if 'PROCVERSION' not in info:
-        info['PROCVERSION'] = info.get('YAMLFILE', '')
-
-    #print(info)
-    print(f'TBD:calling add_assessor_localdir:{rootdir}:{info["ASSR"]}')
-    #print(info)
+    print(f'TBD:add_assessor_localdir:{rootdir}:{info["ASSR"]}')
     #add_assessor_localdir(rootdir, info)
 
 
@@ -205,68 +169,22 @@ def _import_localdir_assessors(rootdir, project):
     for x in import_list:
         subject = x.split('-x-')[1]
         info = _load_localdir_assessor(rootdir, project, subject, x)
-
-        # Try to complete info with taskq
-        try:
-            rec = dfq.loc[dfq.ASSR == x].iloc[0]
-            info = _copy_taskqueue_info(rec, info)
-        except Exception as err:
-            pass
-
         _import_assessor_localdir(rootdir, info)
 
-def _copy_taskqueue_info(rec, info):
-    assr = info['ASSR']
 
-    if 'INPUTLIST' not in info:
-        #print(f'copying INPUTLIST:{assr}')
-        info['INPUTLIST'] = rec['INPUTLIST']
-
-    if 'PROCSTATUS' not in info:
-        #print(f'copying PROCSTATUS:{assr}')
-        info['PROCSTATUS'] = rec['PROCSTATUS']
-
-    if 'VAR2VAL' not in info:
-        #print(f'copying VAR2VAL:{assr}')
-        info['VAR2VAL'] = rec['VAR2VAL']
-
-    if 'USERINPUTS' not in info:
-        #print(f'copying USERINPUTS:{assr}')
-        info['USERINPUTS'] = rec['USERINPUTS']
-
-    if 'WALLTIME' not in info:
-        #print(f'copying WALLTIME:{assr}')
-        info['WALLTIME'] = rec['WALLTIME']
-
-    if 'MEMREQ' not in info:
-        #print(f'copying MEMREQ:{assr}')
-        info['MEMREQ'] = rec['MEMREQ']
-
-    if 'JOBID' not in info:
-        #print(f'copying JOBID:{assr}')
-        info['JOBID'] = rec['JOBID']
-
-    if 'YAMLFILE' not in info:
-        #print(f'copying YAMLFILE:{assr}')
-        info['YAMLFILE'] = rec['YAMLFILE']
-
-    return info
-
-
-def _cleanup_localdir_assessors(rootdir, project):
-    # clean from localdir any failed jobs not in tsv
+def _orphans_localdir(rootdir, project):
+    # localdir not in tsv
     local_paths = glob.glob(f'{rootdir}/projects/{project}/ASSESSORS/*/*')
-    local_paths = [x for x in local_paths if os.path.exists(f'{x}/JOB_FAILED.txt')]
     local_list = sorted([os.path.basename(x) for x in local_paths])
-    print(f'{len(local_list)} failed assessors found in local directory')
+    print(f'{len(local_list)} assessors found in local directory')
 
     tsv_list = sorted(list(_load_tsv(rootdir, project).ASSR))
     print(f'{len(tsv_list)} assessors found in .tsv file')
 
-    cleanup_list = sorted(list(set(local_list) - set(tsv_list)))
-    print(f'{len(cleanup_list)} assessors need cleanup')
+    orphan_list = sorted(list(set(local_list) - set(tsv_list)))
+    print(f'{len(orphan_list)} orphan assessors')
 
-    for x in cleanup_list:
+    for x in orphan_list:
         subject = x.split('-x-')[1]
         print(f'{rootdir}/projects/{project}/ASSESSORS/{subject}/{x}')
 
