@@ -61,7 +61,7 @@ class TaskQueue(object):
         with duckdb.connect(filename) as con:
             con.sql("DELETE FROM taskqueue")
 
-    def _delete_taskqueue(self):
+    def delete_taskqueue(self):
         filename = self._filename
 
         with duckdb.connect(filename) as con:
