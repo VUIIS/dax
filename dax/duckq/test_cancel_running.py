@@ -37,7 +37,7 @@ def run(rootdir, project):
             tq.delete_task(assr)
 
             # delete local directory
-            assr_path = f'{rootdir}/projects/{proj}/ASSESSORS/{subj}/{assr}'
+            assr_path = f'{rootdir}/projects/{project}/ASSESSORS/{subj}/{assr}'
             print(f'deleting from disk:{assr_path}')
             shutil.rmtree(assr_path)
 
