@@ -242,8 +242,8 @@ class TaskLauncher(object):
                 'PROCSTATUS': task['PROCSTATUS'],
                 'QCSTATUS': 'Needs QA',
                 'JOBNODE': task['JOBNODE'],
-                'JOBSTARTTIME': task['JOBSTART'],
-                'JOBENDTIME': task['JOBEND'],
+                'JOBSTARTTIME': task['JOBSTARTTIME'],
+                'JOBENDTIME': task['JOBENDTIME'],
                 'TIMEREQ': task['TIMEREQ'],
                 'MEMREQ': task['MEMREQ'],
                 'TIMEUSED': task['TIMEUSED'],
@@ -695,11 +695,11 @@ def get_running_updates(task):
     if job_node and job_node != task.get('JOBNODE', ''):
         task_updates['JOBNODE'] = job_node
 
-    if job_start and job_start != task.get('JOBSTART', ''):
-        task_updates['JOBSTART'] = job_start
+    if job_start and job_start != task.get('JOBSTARTTIME', ''):
+        task_updates['JOBSTARTTIME'] = job_start
 
     if job_end and job_end != 'Unknown' and job_end != task.get('task_jobend', ''):
-        task_updates['JOBEND'] = job_end
+        task_updates['JOBENDTIME'] = job_end
 
     if job_state != task['PROCSTATUS']:
         logger.debug(f'changing status to:{job_state}')
