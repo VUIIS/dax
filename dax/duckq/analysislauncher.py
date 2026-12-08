@@ -107,7 +107,7 @@ class AnalysisLauncher(object):
             'JOBNODE': '',
             'JOBSTARTTIME': '',
             'JOBENDTIME': '',
-            'TIMEREQ': '',
+            'WALLTIME': '',
             'MEMREQ': '',
             'TIMEUSED': '',
             'MEMUSED': '',
@@ -875,7 +875,7 @@ class AnalysisLauncher(object):
             memreq = '8G'
 
         # Set the walltime
-        walltime = analysis.get('TIMEREQ', None)
+        walltime = analysis.get('WALLTIME', None)
 
         if not walltime:
             walltime = processor['requirements'].get('walltime', None)
