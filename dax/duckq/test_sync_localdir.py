@@ -48,7 +48,7 @@ def run(rootdir, project):
     else:
         print(f'localdir duplicates:{len(d_dupes)}')
         d_dupes = d_dupes.sort_values(by=['ASSR'])
-        print(d_dupes[['ASSR', 'PROCSTATUS']])
+        print(d_dupes[['ASSR', 'PROCTYPE', 'PROCSTATUS', 'INPUTLIST']])
 
     # Show orphaned directories, no entry in .tsv
     _orphans_localdir(rootdir, project)
@@ -124,7 +124,7 @@ def _load_localdir_assessor(rootdir, project, subject, assessor):
             'PROJECT': project,
             'ASSR': assessor,
             'PROCSTATUS':'RUNNING',
-        }    
+        }
 
     return info
 
