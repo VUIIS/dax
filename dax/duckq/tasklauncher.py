@@ -627,17 +627,11 @@ class TaskLauncher(object):
 
     def _save_results(self, task):
         filename = f'{self._task_dir(task)}/dax.txt'
-        SAVE_KEYS = [
-            'ASSR', 'PROJECT', 'PROCSTATUS', 'YAMLFILE',
-            'JOBID', 'JOBNODE', 'JOBSTART', 'JOBEND',
-            'WALLTIME', 'MEMREQ', 'MEMUSED', 'TIMEUSED',
-            'INPUTLIST', 'USERINPUTS', 'VAR2VAL'
-        ]
 
         logger.debug(f'save task results:{filename}')
         with open(filename, 'w') as f:
-            for k in sorted(SAVE_KEYS):
-                v = task[k]
+            for k in sorted(task.keys()):
+                v = str(task[k])
                 f.write(f'{k}={v}\n')
 
     def disable_launch(self):
