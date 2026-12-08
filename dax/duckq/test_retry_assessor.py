@@ -1,4 +1,4 @@
-import os, sys
+import os, sys, shutil
 
 from dax.duckq.taskqueue import TaskQueue
 from dax.duckq.projectinfo import update_assessor_localdir
