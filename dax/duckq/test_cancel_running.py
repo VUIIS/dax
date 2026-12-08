@@ -27,11 +27,11 @@ def run(rootdir, project):
     #d_assessors['PROCTYPE'] = d_assessors['ASSR'].str.split('-x-').str[3]
     #q_assessors['PROCTYPE'] = q_assessors['ASSR'].str.split('-x-').str[3]
 
-    for task in q_assessors:
+    for i, task in q_assessors.iterrows():
         if task['PROCSTATUS'] == 'RUNNING':
-            print(f'cancel running job:{task["ASSR"]}:{task["JOBID"]}')
+            print(f'{i}:cancel running job:{task["ASSR"]}:{task["JOBID"]}')
         else:
-            print(f'skipping job, {task["PROCSTATUS"]}:{task["ASSR"]}')
+            print(f'{i}:skipping job, {task["PROCSTATUS"]}:{task["ASSR"]}')
 
 
 def _load_taskqueue(rootdir, project):
