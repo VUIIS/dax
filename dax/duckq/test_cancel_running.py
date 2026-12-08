@@ -1,10 +1,11 @@
-import os, sys
+import os, sys, shutil
 import glob
 import subprocess
 
 import pandas as pd
 
 from dax.duckq.taskqueue import TaskQueue
+from dax.duckq.projectinfo import update_assessor_localdir
 
 
 # for each task in taskqueue that is RUNNING:
@@ -15,46 +16,54 @@ from dax.duckq.taskqueue import TaskQueue
 
 
 def run(rootdir, project):
-    # Load each source
-    #t_assessors = _load_tsv(rootdir, project)
-    #print(f'tsv:{len(t_assessors)}')
+    tq = TaskQueue(f'{rootdir}/db/dax.duckdb')
+    df = tq.load_taskqueue()
+    df = df[df['PROJECT'] == project]
 
-    q_assessors = _load_taskqueue(rootdir, project)
-    print(f'queue:{len(q_assessors)}')
+    print(f'queue:{len(df)}')
 
-    #d_assessors = _load_localdir(rootdir, project)
-    #print(f'dir:{len(d_assessors)}')
+    for i, task in df.iterrows():
+        assr = task['ASSR']
+        status = task['PROCSTATUS']
+        jobid = task['JOBID']
+        subj = assr.split('-x-')[1]
 
-    #d_assessors['PROCTYPE'] = d_assessors['ASSR'].str.split('-x-').str[3]
-    #q_assessors['PROCTYPE'] = q_assessors['ASSR'].str.split('-x-').str[3]
+        if status == 'RUNNING':
+            #print(f'{i}:cancel running job:{assr}:{jobid}')
+            #_cancel_task(task)
 
-    for i, task in q_assessors.iterrows():
-        if task['PROCSTATUS'] == 'RUNNING':
-            #print(f'{i}:cancel running job:{task["ASSR"]}:{task["JOBID"]}')
-            _cancel_task(task)
+            #delete record from taskq
+            print(f'deleting from taskqueue:{assr}')
+            tq.delete_task(assr)
+
+            # delete local directory
+            assr_path = f'{self._rootdir}/projects/{proj}/ASSESSORS/{subj}/{assr}'
+            print(f'deleting from disk:{assr_path}')
+            shutil.rmtree(assr_path)
+
+            # update in tsv
+            updates = {'PROCSTATUS': 'NEED_INPUTS'}
+            print(f'set to NEED_INPUTS in tsv:{assr}')
+            update_assessor_localdir(
+                rootdir,
+                project,
+                assr,
+                updates
+            )
         else:
-            #print(f'{i}:skipping job, {task["PROCSTATUS"]}:{task["ASSR"]}')
+            print(f'{i}:skipping, {task["PROCSTATUS"]}:{task["ASSR"]}')
             pass
 
 
-def _load_taskqueue(rootdir, project):
-    filename = f'{rootdir}/db/dax.duckdb'
-
-    df = TaskQueue(filename).load_taskqueue()
-
-    df = df[df['PROJECT'] == project]
-
-    return df
-
-
 def _cancel_task(info):
+    assr = info['ASSR']
     jobid = info['JOBID']
 
     try:
         subprocess.run(["scancel", jobid])
-        print(f'slurm job canceled:{jobid=}')
+        print(f'{assr}:slurm job canceled:{jobid=}')
     except subprocess.CalledProcessError:
-        print(f'error running scancel:{jobid=}')
+        print(f'{assr}:error running scancel:{jobid=}')
 
 
 if __name__ == '__main__':
