@@ -74,18 +74,24 @@ class TaskQueue(object):
             con.execute("""
                 CREATE TABLE taskqueue (
                     ASSR VARCHAR PRIMARY KEY,
-                    JOBID VARCHAR,
-                    JOBNODE VARCHAR,
-                    JOBSTART VARCHAR,
-                    JOBEND VARCHAR,
+                    PROCTYPE VARCHAR,
+                    INPUTS VARCHAR,
                     PROJECT VARCHAR,
+                    SUBJECT VARCHAR,
+                    SESSION VARCHAR,
                     PROCSTATUS VARCHAR,
-                    INPUTLIST VARCHAR,
-                    VAR2VAL VARCHAR,
-                    WALLTIME VARCHAR,
+                    PROCVERSION VARCHAR,
+                    TIMEREQ VARCHAR,
                     MEMREQ VARCHAR,
                     YAMLFILE VARCHAR,
                     USERINPUTS VARCHAR,
+                    INPUTLIST VARCHAR,
+                    VAR2VAL VARCHAR,
+                    JOBID VARCHAR,
+                    JOBNODE VARCHAR,
+                    JOBDATE VARCHAR,
+                    JOBSTARTTIME VARCHAR,
+                    JOBENDTIME VARCHAR,
                     TIMEUSED VARCHAR,
                     MEMUSED VARCHAR
                     )
@@ -105,7 +111,7 @@ class TaskQueue(object):
                     JOBSTARTTIME VARCHAR,
                     JOBENDTIME VARCHAR,
                     STATUS VARCHAR,
-                    WALLTIME VARCHAR,
+                    TIMEREQ VARCHAR,
                     MEMREQ VARCHAR,
                     TIMEUSED VARCHAR,
                     MEMUSED VARCHAR,
@@ -113,6 +119,12 @@ class TaskQueue(object):
                     )
                 """
             )
+
+    def delete_task(self, assr):
+        filename = self._filename
+
+        with duckdb.connect(filename) as con:
+            con.sql(f"DELETE FROM taskqueue WHERE ASSR = {assr}")
 
     def set_task(self, task):
         filename = self._filename
@@ -122,28 +134,38 @@ class TaskQueue(object):
             con.execute("""
                 INSERT OR REPLACE INTO taskqueue (
                     ASSR,
+                    PROCTYPE,
+                    INPUTS,
                     PROJECT,
+                    SUBJECT,
+                    SESSION,
                     PROCSTATUS,
+                    PROCVERSION,
                     INPUTLIST,
                     VAR2VAL,
-                    WALLTIME,
+                    TIMEREQ,
                     MEMREQ,
                     YAMLFILE,
                     USERINPUTS
                 )
                 VALUES
-                (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 [
                     task['ASSR'],
+                    task['PROCTYPE'],
+                    task['INPUTS'],
                     task['PROJECT'],
+                    task['SUBJECT'],
+                    task['SESSION'],
                     task['PROCSTATUS'],
+                    task['PROCVERSION'],
                     task['INPUTLIST'],
                     task['VAR2VAL'],
-                    task['WALLTIME'],
+                    task['TIMEREQ'],
                     task['MEMREQ'],
                     task['YAMLFILE'],
-                    task['USERINPUTS'],  
+                    task['USERINPUTS']
                 ]
             )
 
@@ -163,7 +185,7 @@ class TaskQueue(object):
                     JOBSTARTTIME,
                     JOBENDTIME,
                     STATUS,
-                    WALLTIME,
+                    TIMEREQ,
                     MEMREQ,
                     TIMEUSED,
                     MEMUSED,
@@ -180,7 +202,7 @@ class TaskQueue(object):
                     analysis['JOBSTARTTIME'],
                     analysis['JOBENDTIME'],
                     analysis['STATUS'],
-                    analysis['WALLTIME'],
+                    analysis['TIMEREQ'],
                     analysis['MEMREQ'],
                     analysis['TIMEUSED'],
                     analysis['MEMUSED'],
