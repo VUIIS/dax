@@ -29,9 +29,11 @@ def run(rootdir, project):
 
     for i, task in q_assessors.iterrows():
         if task['PROCSTATUS'] == 'RUNNING':
-            print(f'{i}:cancel running job:{task["ASSR"]}:{task["JOBID"]}')
+            #print(f'{i}:cancel running job:{task["ASSR"]}:{task["JOBID"]}')
+            _cancel_task(task)
         else:
-            print(f'{i}:skipping job, {task["PROCSTATUS"]}:{task["ASSR"]}')
+            #print(f'{i}:skipping job, {task["PROCSTATUS"]}:{task["ASSR"]}')
+            pass
 
 
 def _load_taskqueue(rootdir, project):
