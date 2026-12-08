@@ -29,17 +29,18 @@ def run(rootdir, project):
         subj = assr.split('-x-')[1]
 
         if status == 'RUNNING':
-            #print(f'{i}:cancel running job:{assr}:{jobid}')
-            #_cancel_task(task)
-
-            #delete record from taskq
-            print(f'deleting from taskqueue:{assr}')
-            tq.delete_task(assr)
+            print(f'{i}:cancel running job:{assr}:{jobid}')
+            _cancel_task(task)
 
             # delete local directory
             assr_path = f'{rootdir}/projects/{project}/ASSESSORS/{subj}/{assr}'
             print(f'deleting from disk:{assr_path}')
             shutil.rmtree(assr_path)
+
+        if status in ['RUNNING', 'QUEUED']:
+            #delete record from taskq
+            print(f'deleting from taskqueue:{assr}')
+            tq.delete_task(assr)
 
             # update in tsv
             updates = {'PROCSTATUS': 'NEED_INPUTS'}
