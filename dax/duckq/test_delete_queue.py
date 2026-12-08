@@ -4,7 +4,7 @@ import sys
 from dax.duckq.taskqueue import TaskQueue
 
 
-def run(rootdir, project):
+def run(rootdir):
     tq = TaskQueue(f'{rootdir}/db/dax.duckdb')
     tq.delete_taskqueue()
 
