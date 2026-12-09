@@ -9,7 +9,7 @@ from dax.duckq.projectinfo import load_localdir
 def _load_projects(rootdir, projects):
     records = []
     stats = None
-    data = {'stats': [], 'assessors': [], 'subjects': [], 'sessions': []}
+    data = {'scans': [], 'assessors': [], 'subjects': [], 'sessions': []}
 
     if projects:
         _projects = projects
