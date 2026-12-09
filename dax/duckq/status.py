@@ -26,7 +26,7 @@ def show_status(rootdir, projects=None, show_queue=False, show_assessors=False, 
     if len(q) > 0 and show_queue:
         # Show the queue
         q = q[q.PROCSTATUS != 'COMPLETE']
-        print(q[['ASSR', 'PROCSTATUS', 'JOBSTART', 'JOBEND']])
+        print(q[['ASSR', 'PROCSTATUS', 'JOBSTARTTIME', 'JOBENDTIME']])
 
     #if len(a) > 0 and show_assessors:
     #    # Get assessors
