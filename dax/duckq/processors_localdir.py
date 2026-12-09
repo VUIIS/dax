@@ -1226,6 +1226,8 @@ def _get_session_value(project_data, session, attr):
         _attr = 'SESSION'
     elif attr == 'subject_label':
         _attr = 'SUBJECT'
+    elif attr == 'session_type':
+        _attr = 'SESSTYPE'
     else:
         _attr = attr.upper()
 
