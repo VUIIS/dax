@@ -26,7 +26,7 @@ def _load_projects(rootdir, projects):
     return data
 
 
-def save_html(rootdir, filename, dbfile=None, projects=None, tabs=False, emojis=False):
+def save(rootdir, filename, dbfile=None, projects=None, tabs=False, emojis=False):
 
     if projects:
         projects = projects.replace(' ','').split(',') or None
