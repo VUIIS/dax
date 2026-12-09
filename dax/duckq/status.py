@@ -8,10 +8,14 @@ def show_status(rootdir, projects=None, show_queue=False, show_assessors=False, 
     # Load data from database file
     db = TaskQueue(dbfile)
     q = db.load_taskqueue()
+
     #a = data['assessors']
     #g = data['analyses']
 
     print(f'{projects=}')
+    if projects:
+        _projects = projects.split(',')
+        q = q[q['PROJECT'].isin(_projects)]
 
     # TODO: show assr counts by project/proctype/status to show progress of processing
 
