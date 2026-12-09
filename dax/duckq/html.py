@@ -1,5 +1,5 @@
 
-from dax.exports.export_html import save as save_html
+from dax.exports import save_html
 from dax.duckq import TaskQueue
 from dax.duckq import load_stats
 from dax.duckq.projectinfo import load_localdir
