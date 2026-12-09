@@ -36,8 +36,10 @@ PROCESSORS_COLUMNS = [
 
 
 def save(data, filename, projects=None, tabs=None, emojis=False):
+    print(f'save:{filename}')
     if projects:
         for t in ['assessors', 'scans', 'subjects', 'stats']:
+            logger.info(f'save:filtering:{t}:{projects}')
             data[t] = data[t][data[t].PROJECT.isin(projects)]
 
     if tabs:
@@ -664,5 +666,6 @@ def _dropdown_js(label):
 
 
 def _write_html(html_text, filename):
+    logger.info(f'_write_html:{filename}')
     _path = Path(filename)
     _path.write_text(html_text, encoding="utf-8")
