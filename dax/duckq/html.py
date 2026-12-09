@@ -17,10 +17,10 @@ def _load_projects(rootdir, projects):
 
     for p in _projects:
         print(f'loading project for html:{p}')
-            pdata = load_localdir(rootdir, p)
-            for k in data.keys():
-                print(f'appending data for html:{p}:{k}')
-                data[k].append(pdata[k])
+        pdata = load_localdir(rootdir, p)
+        for k in data.keys():
+            print(f'appending data for html:{p}:{k}')
+            data[k].append(pdata[k])
 
     return data
 
