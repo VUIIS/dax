@@ -59,6 +59,7 @@ class TaskLauncher(object):
         self._launch_enabled = launch_enabled
         self._update_enabled = update_enabled
         self._finish_enabled = finish_enabled
+        self._pperlimit = None
         self.load_main_settings(f'{rootdir}/settings/main.yaml')
         self._db = TaskQueue(self._dbfile)
 
@@ -95,6 +96,9 @@ class TaskLauncher(object):
 
         if 'perlimit' in data:
             self._perlimit = int(data['perlimit'])
+
+        if 'pperlimit' in data:
+            self._pperlimit = data['pperlimit']
 
     def _set_qlimit(self, qlimit):
         try:
@@ -283,7 +287,7 @@ class TaskLauncher(object):
         running_list = [x for x in records if x['PROCSTATUS'] == 'RUNNING']
         launch_list = [x for x in records if x['PROCSTATUS'] == 'QUEUED']
 
-        if launch_list and self._perlimit:
+        if launch_list and (self._perlimit or self._pperlimit):
             # Apply proc/proj limits, filter out proc/proj over limits
             logger.info(f'applying proc/proj limits to launch list:n={len(launch_list)}')
             launch_list = self._apply_perlimit(launch_list, running_list)
@@ -413,6 +417,7 @@ class TaskLauncher(object):
     def _apply_perlimit(self, launch_list, running_list):
         result_list = []
         per_limit = int(self._perlimit)
+        pper_limit = self._pperlimit
         running_counts = {}
 
         # Get the proj/proc tuples from launch list, count existing, count new, apply
@@ -430,6 +435,11 @@ class TaskLauncher(object):
                 running_counts[(project, proctype)] = 0
 
             if running_counts[(project, proctype)] >= per_limit:
+                logger.debug(f'cannot launch, too many already running:{project}:{proctype}')
+                continue
+
+            if proctype in pper_limit and running_counts[(project, proctype)] >= pper_limit[proctype]:
+                # Apply proctype specific limit
                 logger.debug(f'cannot launch, too many already running:{project}:{proctype}')
                 continue
 
