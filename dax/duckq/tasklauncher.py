@@ -435,7 +435,7 @@ class TaskLauncher(object):
                 running_counts[(project, proctype)] = 0
 
             if running_counts[(project, proctype)] >= per_limit:
-                logger.debug(f'cannot launch, too many already running:{project}:{proctype}')
+                logger.debug(f'cannot launch, too many already running perlimit={per_limit}:{project}:{proctype}')
                 continue
 
             if proctype in pper_limit and running_counts[(project, proctype)] >= int(pper_limit[proctype]):
