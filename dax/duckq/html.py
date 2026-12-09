@@ -1,7 +1,7 @@
 
 from dax.exports import save_html
-from dax.duckq import TaskQueue
-from dax.duckq import load_stats
+from dax.duckq.taskqueue import TaskQueue
+#from dax.duckq import load_stats
 from dax.duckq.projectinfo import load_localdir
 
 
