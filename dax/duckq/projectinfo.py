@@ -49,6 +49,12 @@ def load_localdir(rootdir, project):
 
     data = _load_tsvdir(tsv_dir)
 
+    # Subjects
+    info['subjects'] = data['subjects'].to_dict('records')
+
+    # Sessions
+    info['sessions'] = data['sessions'].to_dict('records')
+
     # Scans
     scans = data['scans']
     scans['full_path'] = \
