@@ -38,7 +38,7 @@ PROCESSORS_COLUMNS = [
 def save(data, filename, projects=None, tabs=None, emojis=False):
     print(f'save:{filename}')
     if projects:
-        for t in ['assessors', 'scans', 'subjects', 'stats']:
+        for k in data.keys():
             logger.info(f'save:filtering:{t}:{projects}')
             #data[t] = [x for x in data[t] if x['PROJECT'] in projects]
             data[t] = data[t][data[t].PROJECT.isin(projects)]
@@ -58,9 +58,11 @@ def save(data, filename, projects=None, tabs=None, emojis=False):
         logger.info('_set_statuses')
         _set_statuses(data)
 
+    logger.info('set timestamp')
     data['timestamp'] = datetime.now().strftime("%I:%M:%S %p %Y-%m-%d ")
 
     if 'qa' in tabs:
+        logger.info('qa tab')
         data['qa'] = pd.concat([data['scans'], data['assessors']]).fillna(np.nan)
 
         if 'DATE' not in data['qa']:
@@ -89,6 +91,8 @@ def save(data, filename, projects=None, tabs=None, emojis=False):
         data['proj2scantypes'] = _map_proj2scantypes(data['qa'])
 
     if 'stats' in tabs:
+        logger.info('stats tab')
+
         # Merge in stats columns
         data['stats'] = pd.merge(
             data['stats'],
@@ -104,6 +108,9 @@ def save(data, filename, projects=None, tabs=None, emojis=False):
 
         # Add processing type to list stats mapping
         data['proc2stats'] = _map_proc2stats(data['stats'])
+
+
+    logger.info('to_html')
 
     # Get html from ag grid data
     html_text = _to_html(data, only_tabs=tabs)
