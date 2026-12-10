@@ -50,6 +50,8 @@ def save(data, filename, projects=None, tabs=None, emojis=False):
 
     print(f'tabs to save:{tabs}')
 
+    print(data.keys())
+
     if emojis:
         # Set emoji statuses on scans/assessors
         logger.info('_set_emojis')
