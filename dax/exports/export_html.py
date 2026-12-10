@@ -50,8 +50,6 @@ def save(data, filename, projects=None, tabs=None, emojis=False):
 
     print(f'tabs to save:{tabs}')
 
-    print(data.keys())
-
     if emojis:
         # Set emoji statuses on scans/assessors
         logger.info('_set_emojis')
@@ -73,7 +71,6 @@ def save(data, filename, projects=None, tabs=None, emojis=False):
         data['qa'].DATE = pd.to_datetime(data['qa'].DATE).dt.date
 
         # Merge in subject columns
-        print(data['subjects'])
         data['qa'] = pd.merge(
             data['qa'],
             data['subjects'],
