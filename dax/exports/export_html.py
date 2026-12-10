@@ -156,7 +156,12 @@ def _map_proj2scantypes(qa):
 def _set_statuses(data):
     # scan status
     df = data['scans']
-    df['STATUS'] = df['QUALITY'].fillna('UNKNOWN')
+    if 'QCSTATUS' in df:
+        df['STATUS'] = df['QCSTATUS'].fillna('UNKNOWN')
+    elif 'QUALITY' in df:
+        df['STATUS'] = df['QUALITY'].fillna('UNKNOWN')
+    else:
+        df['STATUS'] = 'UNKNOWN'
 
     # assessor status as single emoji
     df = data['assessors']
