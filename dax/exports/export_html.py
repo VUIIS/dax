@@ -167,18 +167,20 @@ def _set_statuses(data):
     df = data['assessors']
 
     # Handle a few specific procstatuses
-    df['STATUS'] = df['PROCSTATUS'].map({
-        'NEED_INPUTS': 'NEED_INPUTS',
-        'JOB_FAILED': 'JOB_FAILED',
-    })
+    if 'PROCSTATUS' in df:
+        df['STATUS'] = df['PROCSTATUS'].map({
+            'NEED_INPUTS': 'NEED_INPUTS',
+            'JOB_FAILED': 'JOB_FAILED',
+        })
 
     # Otherwise use QCSTATUS
-    df['STATUS'] = df['QCSTATUS'].map({
-        'Passed': 'Passed',
-        'Job Pending': 'Job Running',
-        'Needs QA': 'Needs QA',
-        'Failed': 'Failed QA',
-    }).fillna('UNKNOWN')
+    if 'QCSTATUS' in df:
+        df['STATUS'] = df['QCSTATUS'].map({
+            'Passed': 'Passed',
+            'Job Pending': 'Job Running',
+            'Needs QA': 'Needs QA',
+            'Failed': 'Failed QA',
+        }).fillna('UNKNOWN')
 
 
 def _set_emojis(data):
