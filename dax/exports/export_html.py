@@ -38,7 +38,7 @@ PROCESSORS_COLUMNS = [
 def save(data, filename, projects=None, tabs=None, emojis=False):
     print(f'save:{filename}')
     if projects:
-        for k in data.keys():
+        for t in data.keys():
             logger.info(f'save:filtering:{t}:{projects}')
             #data[t] = [x for x in data[t] if x['PROJECT'] in projects]
             data[t] = data[t][data[t].PROJECT.isin(projects)]
