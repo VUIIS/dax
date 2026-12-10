@@ -4,8 +4,8 @@ import pandas as pd
 
 from dax.exports.export_html import save as save_html
 from dax.duckq.taskqueue import TaskQueue
-#from dax.duckq import load_stats
 from dax.duckq.projectinfo import load_localdir
+from dax.duckq.stats_localdir import load_stats_localdir
 
 
 def _load_projects(rootdir, projects):
@@ -44,8 +44,9 @@ def save(rootdir, filename, dbfile=None, projects=None, tabs=False, emojis=False
     for k in info.keys():
         data[k] = pd.DataFrame(info[k])
 
-    #print('loading stats')
-    #data['stats'] = load_stats(rootdir)
+    if 'stats' in tabs:
+        print('loading stats')
+        data['stats'] = pd.DataFrame(load_stats_localdir(rootdir, projects))
 
     # Save html file
     print(f'saving file:{filename}:{projects=}')
