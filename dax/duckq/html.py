@@ -42,7 +42,6 @@ def save(rootdir, filename, dbfile=None, projects=None, tabs=False, emojis=False
     # Convert to df
     data = {}
     for k in info.keys():
-        print(f'dict to df:{k}')
         data[k] = pd.DataFrame(info[k])
 
     #print('loading stats')
