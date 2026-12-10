@@ -227,7 +227,6 @@ runs build, launch, update and upload.'
     html_parser.add_argument('-f', dest='filename', required=True)
     html_parser.add_argument('-p', dest='projects', help='Project(s) to run', required=False)
     html_parser.add_argument('-t', dest='tabs', required=False, help='tabs to include from qa/stats/processors/analyses/taskqueue')
-    html_parser.add_argument('--db', dest='db', required=False, help='override database file path')
     html_parser.add_argument('--rootdir', dest='rootdir', required=False, help='override root directory path')
     html_parser.add_argument('--emojis', dest='emojis', action='store_true', required=False, help='show status with emojis')
 
@@ -393,11 +392,10 @@ if __name__ == '__main__':
 
         try:
             rootdir = os.environ['DAXROOTDIR']
-            dax_html.save_html(
+            dax_html.save(
                 rootdir,
                 args.filename,
                 projects=args.projects,
-                dbfile=args.db,
                 tabs=args.tabs,
                 emojis=args.emojis
             )
