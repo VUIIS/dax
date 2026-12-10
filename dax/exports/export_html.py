@@ -69,6 +69,7 @@ def save(data, filename, projects=None, tabs=None, emojis=False):
         data['qa'].DATE = pd.to_datetime(data['qa'].DATE).dt.date
 
         # Merge in subject columns
+        print(data['subjects'])
         data['qa'] = pd.merge(
             data['qa'],
             data['subjects'],
