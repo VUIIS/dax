@@ -62,6 +62,10 @@ def save(data, filename, projects=None, tabs=None, emojis=False):
 
     if 'qa' in tabs:
         data['qa'] = pd.concat([data['scans'], data['assessors']]).fillna(np.nan)
+
+        if 'DATE' not in data['qa']:
+            data['qa']['DATE'] = ''
+
         data['qa'].DATE = pd.to_datetime(data['qa'].DATE).dt.date
 
         # Merge in subject columns
