@@ -37,6 +37,10 @@ def save(rootdir, filename, dbfile=None, projects=None, tabs=False, emojis=False
     # Load data
     data = _load_projects(rootdir, projects)
 
+    # Convert to df
+    for k in data.keys():
+        data[k] = pd.DataFrame(data[k])
+
     #print('loading stats')
     #data['stats'] = load_stats(rootdir)
 

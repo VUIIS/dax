@@ -40,6 +40,7 @@ def save(data, filename, projects=None, tabs=None, emojis=False):
     if projects:
         for t in ['assessors', 'scans', 'subjects', 'stats']:
             logger.info(f'save:filtering:{t}:{projects}')
+            #data[t] = [x for x in data[t] if x['PROJECT'] in projects]
             data[t] = data[t][data[t].PROJECT.isin(projects)]
 
     if tabs:
