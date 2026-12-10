@@ -1,5 +1,7 @@
 import os
 
+import pandas as pd
+
 from dax.exports.export_html import save as save_html
 from dax.duckq.taskqueue import TaskQueue
 #from dax.duckq import load_stats
