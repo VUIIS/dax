@@ -7,7 +7,6 @@ import pandas as pd
 
 from ..rcq.projectinfo import load_project_info
 from ..XnatUtils import decode_inputs, get_interface
-from ..stats_localdir import load_stats_localdir
 
 
 logger = logging.getLogger('dax')
