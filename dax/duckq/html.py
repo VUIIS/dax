@@ -23,7 +23,7 @@ def _load_projects(rootdir, projects):
         pdata = load_localdir(rootdir, p)
         for k in data.keys():
             print(f'appending data for html:{p}:{k}')
-            data[k].append(pdata[k])
+            data[k].extend(pdata[k])
 
     return data
 
@@ -37,12 +37,13 @@ def save(rootdir, filename, dbfile=None, projects=None, tabs=False, emojis=False
         dbfile = f'{rootdir}/db/dax.duckdb'
 
     # Load data
-    data = _load_projects(rootdir, projects)
+    info = _load_projects(rootdir, projects)
 
     # Convert to df
+    data = {}
     for k in data.keys():
         print(f'dict to df:{k}')
-        data[k] = pd.DataFrame(data[k])
+        data[k] = pd.DataFrame(info[k])
 
     #print('loading stats')
     #data['stats'] = load_stats(rootdir)
