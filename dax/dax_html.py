@@ -1,1 +1,1 @@
-from .duckq.html import save
+from .duckq.export_html import save
