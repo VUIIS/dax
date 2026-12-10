@@ -51,8 +51,9 @@ def _retry_failed(rootdir, project, proctype):
 
     print(f'{project}:{proctype}found {len(assessors)} failed assessors')
     for a in assessors:
-        print(f'TBD:retry:{a}')
-        #_retry(rootdir, a['ASSR'])
+        assr = a['ASSR']
+        print(f'retry:{assr}')
+        _retry(rootdir, assr)
 
 
 if __name__ == '__main__':
