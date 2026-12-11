@@ -62,10 +62,7 @@ def _load_dunedinpacni(filename):
     df['ASSR'] = df['SESSION'] + '-x-DunedinPACNI'
     df['PROJECT'] = df['ID'].str.split('-x-').str[0]
     df['SUBJECT'] = df['ID'].str.split('-x-').str[1]
-    df['SESSTYPE'] = ''
-    df['SITE'] = ''
-    df['DATE'] = ''
-    df['PROCTYPE'] = ''
+    df['PROCTYPE'] = 'DunedinPACNI'
 
     df = df.drop(columns=['ID'])
 
