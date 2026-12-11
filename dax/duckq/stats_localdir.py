@@ -58,10 +58,10 @@ def _load_dunedinpacni(filename):
     df = pd.read_csv(filename)
     print(df)
 
-    df['SESSION'] = df['ID'].str.split('-x-').at(2)
+    df['SESSION'] = df['ID'].str.split('-x-').str[2]
     df['ASSR'] = df['SESSION'] + '-x-DunedinPACNI'
-    df['PROJECT'] = df['ID'].str.split('-x-').at(0)
-    df['SUBJECT'] = df['ID'].str.split('-x-').at(1)
+    df['PROJECT'] = df['ID'].str.split('-x-').str[0]
+    df['SUBJECT'] = df['ID'].str.split('-x-').str[1]
     df['SESSTYPE'] = ''
     df['SITE'] = ''
     df['DATE'] = ''
