@@ -47,9 +47,11 @@ def load_stats_localdir(rootdir, projects):
 
     print('load project-level stats')
     pstats = _load_projectlevel_stats(rootdir, projects)
+    print(pstats)
 
     print('append project-level stats')
     stats = pd.concat([stats, pstats])
+    print(stats)
 
     return stats
 
@@ -90,7 +92,6 @@ def _load_projectlevel_stats(rootdir, projects):
             df = _load_dunedinpacni(filename)
             stats = pd.concat([stats, df])
 
-    print(stats)
     return stats
 
 
