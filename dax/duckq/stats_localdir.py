@@ -44,6 +44,58 @@ def load_stats_localdir(rootdir, projects):
             'ASSR', 'PROJECT', 'SUBJECT', 'SESSION', 'SESSTYPE', 'SITE', 'DATE', 'PROCTYPE'
         ])
 
+    print('load project-level stats')
+    pstats = _load_projectlevel_stats(rootdir, projects)
+
+    print('append project-level stats')
+    stats = pd.concat([stats, pstats])
+
+    return stats
+
+
+def _load_dunedinpacni(filename):
+    df = pd.read_csv(filename)
+    print(df)
+
+    df['SESSION'] = df['ID'].str.split('-x-').at(2)
+    df['ASSR'] = df['SESSION'] + '-x-DunedinPACNI'
+    df['PROJECT'] = df['ID'].str.split('-x-').at(0)
+    df['SUBJECT'] = df['ID'].str.split('-x-').at(1)
+    df['SESSTYPE'] = ''
+    df['SITE'] = ''
+    df['DATE'] = ''
+    df['PROCTYPE'] = ''
+
+    df = df.drop(columns=['ID'])
+
+    print(df)
+
+    return df
+
+
+def _load_projectlevel_stats(rootdir, projects):
+    stats = pd.DataFrame()
+    data = {}
+
+    # Load project-level stats
+    for p in os.listdir(f'{self._rootdir}/projects'):
+        pfile = f'{self._rootdir}/projects/{p}/DAX/stats.yaml'
+        if not os.path.exists(pfile):
+            logger.debug(f'no project-level stats found:{p}')
+            continue
+
+        logger.debug(f'loading project-level stats:{pfile}')
+        with open(pfile, 'r', encoding='utf-8') as f:
+            data = yaml.safe_load(f)
+
+        # Load dunedinpacni, merge in
+        if 'DunedinPACNI' in data:
+            filename = f'{rootdir}/{data["DunedinPACNI"]}'
+            print(f'loading:{filename}')
+            df = _load_dunedinpacni(filename)
+            print(df)
+            stats = pd.concat([stats, df])
+
     return stats
 
 
