@@ -170,21 +170,22 @@ def _import_orphans_localdir(rootdir, project):
 
 
 def _orphans_localdir(rootdir, project):
+    # Load assesors from local dirs
     local_paths = glob.glob(f'{rootdir}/projects/{project}/ASSESSORS/*/*')
     local_list = sorted([os.path.basename(x) for x in local_paths])
-    print(f'{len(local_list)} assessors found in local directory')
 
+    # Load assessors from .tsv file
     tsv_list = sorted(list(_load_tsv(rootdir, project).ASSR))
-    print(f'{len(tsv_list)} assessors found in .tsv file')
 
-    orphan_list = sorted(list(set(local_list) - set(tsv_list)))
-    print(f'{len(orphan_list)} assessors found in local directory that are not in .tsv file')
-
-    return orphan_list
+    # Get local missing from tsv
+    return sorted(list(set(local_list) - set(tsv_list)))
 
 
 def _show_orphans_localdir(rootdir, project):
-    for x in _orphans_localdir(rootdir, project):
+    orphans = _orphans_localdir(rootdir, project)
+    print(f'{len(orphans)} assessors found in local directory that are not in .tsv file')
+
+    for x in orphans:
         subject = x.split('-x-')[1]
         print(f'{rootdir}/projects/{project}/ASSESSORS/{subject}/{x}')
 
