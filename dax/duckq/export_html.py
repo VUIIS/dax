@@ -46,7 +46,7 @@ def save(rootdir, filename, dbfile=None, projects=None, tabs=False, emojis=False
 
     if 'stats' in tabs:
         print('loading stats')
-        data['stats'] = pd.DataFrame(load_stats_localdir(rootdir, projects))
+        data['stats'] = load_stats_localdir(rootdir, projects)
 
     # Save html file
     print(f'saving file:{filename}:{projects=}')
