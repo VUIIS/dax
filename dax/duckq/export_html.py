@@ -46,7 +46,12 @@ def save(rootdir, filename, dbfile=None, projects=None, tabs=False, emojis=False
 
     if 'stats' in tabs:
         print('loading stats')
-        data['stats'] = load_stats_localdir(rootdir, projects)
+        # TODO: merge assessor columns into stats SESSTYPE, SITE from data['assessors']
+        df = load_stats_localdir(rootdir, projects)
+        df['SESSTYPE'] = 'TBD'
+        df['SITE'] = 'TBD'
+        df['DATE'] = ''
+        data['stats'] = df
 
     # Save html file
     print(f'saving file:{filename}:{projects=}')
