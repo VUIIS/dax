@@ -56,7 +56,6 @@ def load_stats_localdir(rootdir, projects):
 
 def _load_dunedinpacni(filename):
     df = pd.read_csv(filename)
-    print(df)
 
     df['SESSION'] = df['ID'].str.split('-x-').str[2]
     df['ASSR'] = df['SESSION'] + '-x-DunedinPACNI'
@@ -65,8 +64,6 @@ def _load_dunedinpacni(filename):
     df['PROCTYPE'] = 'DunedinPACNI'
 
     df = df.drop(columns=['ID'])
-
-    print(df)
 
     return df
 
@@ -91,9 +88,9 @@ def _load_projectlevel_stats(rootdir, projects):
             filename = f'{rootdir}/{data["DunedinPACNI"]}'
             print(f'loading:{filename}')
             df = _load_dunedinpacni(filename)
-            print(df)
             stats = pd.concat([stats, df])
 
+    print(stats)
     return stats
 
 
