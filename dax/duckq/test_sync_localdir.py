@@ -44,6 +44,7 @@ def run(rootdir, project, import_orphans=False):
         print(q_dupes[['ASSR', 'PROCSTATUS']])
 
     # Show duplicates in d
+    d_assessors = d_assessors.dropna(subset=['INPUTLIST'])
     d_dupes = d_assessors[d_assessors.duplicated(subset=['PROCTYPE', 'INPUTLIST'], keep=False)]
     if len(d_dupes) == 0:
         print('no duplicates in localdir')
