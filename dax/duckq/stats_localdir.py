@@ -64,6 +64,9 @@ def _load_dunedinpacni(filename):
     df['PROJECT'] = df['ID'].str.split('-x-').str[0]
     df['SUBJECT'] = df['ID'].str.split('-x-').str[1]
     df['PROCTYPE'] = 'DunedinPACNI'
+    df['SESSTYPE'] = 'TBD'
+    df['SITE'] = 'TBD'
+    df['DATE'] = ''
 
     df = df.drop(columns=['ID'])
 
