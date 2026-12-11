@@ -78,8 +78,8 @@ def _load_projectlevel_stats(rootdir, projects):
     data = {}
 
     # Load project-level stats
-    for p in os.listdir(f'{self._rootdir}/projects'):
-        pfile = f'{self._rootdir}/projects/{p}/DAX/stats.yaml'
+    for p in os.listdir(f'{rootdir}/projects'):
+        pfile = f'{rootdir}/projects/{p}/DAX/stats.yaml'
         if not os.path.exists(pfile):
             logger.debug(f'no project-level stats found:{p}')
             continue
