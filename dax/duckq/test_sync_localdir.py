@@ -9,7 +9,7 @@ from dax.duckq.taskqueue import TaskQueue
 from dax.duckq.projectinfo import add_assessor_localdir
 
 
-def run(rootdir, project):
+def run(rootdir, project, import_orphans=False):
     # Load each source
     t_assessors = _load_tsv(rootdir, project)
     print(f'tsv:{len(t_assessors)}')
@@ -51,10 +51,11 @@ def run(rootdir, project):
         print(d_dupes[['ASSR', 'PROCTYPE', 'PROCSTATUS', 'INPUTLIST']])
 
     # Show orphaned directories, no entry in .tsv
-    _orphans_localdir(rootdir, project)
+    _show_orphans_localdir(rootdir, project)
 
-    #print(f'_import_localdir_assessors:{rootdir}:{project}')
-    #_import_localdir_assessors(rootdir, project)
+    if import_orphans:
+        print(f'import orphans localdir:{rootdir}:{project}')
+        _import_orphans_localdir(rootdir, project)
 
 
 def _load_tsv(rootdir, project):
@@ -151,16 +152,9 @@ def _import_assessor_localdir(rootdir, info):
     #add_assessor_localdir(rootdir, info)
 
 
-def _import_localdir_assessors(rootdir, project):
+def _import_orphans_localdir(rootdir, project):
     # import from localdir to tsv, skip any already existing, only new
-    local_paths = glob.glob(f'{rootdir}/projects/{project}/ASSESSORS/*/*')
-    local_list = sorted([os.path.basename(x) for x in local_paths])
-    print(f'{len(local_list)} assessors found in local directory')
-
-    tsv_list = sorted(list(_load_tsv(rootdir, project).ASSR))
-    print(f'{len(tsv_list)} assessors found in .tsv file')
-
-    import_list = sorted(list(set(local_list) - set(tsv_list)))
+    import_list = _orphans_localdir(rootdir, project)
     print(f'{len(import_list)} assessors need import from local directory to .tsv file')
 
     # Get q assessors to help complete records
@@ -173,7 +167,6 @@ def _import_localdir_assessors(rootdir, project):
 
 
 def _orphans_localdir(rootdir, project):
-    # localdir not in tsv
     local_paths = glob.glob(f'{rootdir}/projects/{project}/ASSESSORS/*/*')
     local_list = sorted([os.path.basename(x) for x in local_paths])
     print(f'{len(local_list)} assessors found in local directory')
@@ -182,9 +175,13 @@ def _orphans_localdir(rootdir, project):
     print(f'{len(tsv_list)} assessors found in .tsv file')
 
     orphan_list = sorted(list(set(local_list) - set(tsv_list)))
-    print(f'{len(orphan_list)} orphan assessors')
+    print(f'{len(orphan_list)} assessors found in local directory that are not in .tsv file')
 
-    for x in orphan_list:
+    return orphan_list
+
+
+def _show_orphans_localdir(rootdir, project):
+    for x in _orphans_localdir(rootdir, project):
         subject = x.split('-x-')[1]
         print(f'{rootdir}/projects/{project}/ASSESSORS/{subject}/{x}')
 
