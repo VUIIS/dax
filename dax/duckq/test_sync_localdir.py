@@ -23,6 +23,8 @@ def run(rootdir, project, import_orphans=False):
     d_assessors['PROCTYPE'] = d_assessors['ASSR'].str.split('-x-').str[3]
     q_assessors['PROCTYPE'] = q_assessors['ASSR'].str.split('-x-').str[3]
 
+    print('Finding duplicates (same proctype/inputs)')
+
     # Show duplicates in tsv
     t_dupes = t_assessors[t_assessors.duplicated(subset=['PROCTYPE', 'INPUTS'], keep=False)]
     if len(t_dupes) == 0:
@@ -197,4 +199,4 @@ if __name__ == '__main__':
  
 # Run cleanup list with:
 # xargs -d '\n' rm -rf < ~/jobfailed_to_be_deleted.txt 
-
+# xargs -d '\n' rm -rf < ~/orphans_delete_list.txt
