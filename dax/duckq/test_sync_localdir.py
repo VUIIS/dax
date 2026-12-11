@@ -23,7 +23,7 @@ def run(rootdir, project, import_orphans=False):
     d_assessors['PROCTYPE'] = d_assessors['ASSR'].str.split('-x-').str[3]
     q_assessors['PROCTYPE'] = q_assessors['ASSR'].str.split('-x-').str[3]
 
-    print('Finding duplicates (same proctype/inputs)')
+    #print('Finding duplicates (same proctype/inputs)')
 
     # Show duplicates in tsv
     t_dupes = t_assessors[t_assessors.duplicated(subset=['PROCTYPE', 'INPUTS'], keep=False)]
@@ -183,7 +183,11 @@ def _orphans_localdir(rootdir, project):
 
 def _show_orphans_localdir(rootdir, project):
     orphans = _orphans_localdir(rootdir, project)
-    print(f'{len(orphans)} assessors found in local directory that are not in .tsv file')
+
+    if len(orphans) == 0: 
+        print('no assessors found in local directory that are not in .tsv file ')
+    else:
+        print(f'{len(orphans)} assessors found in local directory that are not in .tsv file')
 
     for x in orphans:
         subject = x.split('-x-')[1]
