@@ -740,7 +740,7 @@ class AnalysisLauncher(object):
 
     def _scan_first_file(self, proj, subj, sess, scan, res):
 
-        file_list = glob(f'{self._projects_dir}/{proj}/SCANS/{subject}/{session}/{scanid}-x-*/*')
+        file_list = glob(f'{self._projects_dir}/{proj}/SCANS/{subj}/{sess}/{scan}-x-*/*')
 
         if res == 'NIFTI':
             file_list = [x for x in file_list if x.endswith('.nii.gz')]
@@ -757,7 +757,7 @@ class AnalysisLauncher(object):
 
     def _scan_fmatch_file(self, proj, subj, sess, scan, res, fmatch):
 
-        file_list = glob(f'{self._projects_dir}/{proj}/SCANS/{subject}/{session}/{scanid}-x-*/*')
+        file_list = glob(f'{self._projects_dir}/{proj}/SCANS/{subj}/{sess}/{scan}-x-*/*')
 
         file_list = [x for x in file_list if x == fmatch]
 
@@ -765,7 +765,7 @@ class AnalysisLauncher(object):
 
     def _scan_dir(self, proj, subj, sess, scan, res):
 
-        file_list = glob(f'{self._projects_dir}/{proj}/SCANS/{subject}/{session}/{scanid}-x-*/')
+        file_list = glob(f'{self._projects_dir}/{proj}/SCANS/{subj}/{sess}/{scan}-x-*/')
 
         return file_list[0]
 
