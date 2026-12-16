@@ -1369,7 +1369,17 @@ def _get_resource_dir(root_dir, artefact_path, resource):
 
 
 def _get_file_list(resource_dir, resource):
-    file_list = [x for x in os.listdir(resource_dir) if not x.startswith('.')]
+    file_list = []
+    file_set = set()
+
+    for subdir, _, files in os.walk(resource_dir):
+        for filename in files:
+            rel_dir = os.path.relpath(subdir, resource_dir)
+            rel_file = os.path.join(rel_dir, filename)
+            file_set.add(rel_file)
+
+    file_list = list(file_set)
+
     if resource == 'NIFTI':
         file_list = [x for x in file_list if x.endswith('.nii.gz')]
     elif resource == 'JSON':
