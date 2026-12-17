@@ -4,7 +4,6 @@ import glob
 
 import pandas as pd
 
-from dax.duckq.projectinfo import load_localdir
 from dax.duckq.taskqueue import TaskQueue
 from dax.duckq.projectinfo import add_assessor_localdir
 
