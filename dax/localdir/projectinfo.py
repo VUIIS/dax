@@ -5,8 +5,7 @@ import json
 
 import pandas as pd
 
-from ..rcq.projectinfo import load_project_info
-from ..XnatUtils import decode_inputs, get_interface
+from ..XnatUtils import decode_inputs
 
 
 logger = logging.getLogger('dax')
@@ -30,15 +29,6 @@ def _load_tsvdir(dirname):
 
 def _tsvdir(rootdir, project):
     return f'{rootdir}/projects/{project}/DAX'
-
-
-def load_xnat(project):
-    info = {}
-
-    with get_interface() as xnat:
-        info = load_project_info(xnat, project)
-
-    return info
 
 
 def load_localdir(rootdir, project):
@@ -373,36 +363,3 @@ def update_assessor_localdir(rootdir, project, assessor, updates):
         finally:
             # release file lock
             fcntl.flock(lock_file, fcntl.LOCK_UN)
-
-
-def update_procstatus_xnat(info, procstatus):
-    xsitype = info['xsitype']
-
-    with get_interface() as xnat:
-        assr = xnat.select_assessor(
-            info['PROJECT'],
-            info['SUBJECT'],
-            info['SESSION'],
-            info['ASSR']
-        )
-
-        assr.attrs.set(
-            f'{+xsitype}/procstatus',
-            procstatus
-        )
-
-def update_qcstatus_xnat(info, qcstatus):
-    xsitype = info['xsitype']
-
-    with get_interface() as xnat:
-        assr = xnat.select_assessor(
-            info['PROJECT'],
-            info['SUBJECT'],
-            info['SESSION'],
-            info['ASSR']
-        )
-
-        assr.attrs.set(
-            f'{xsitype}/validation/status',
-            qcstatus
-        )

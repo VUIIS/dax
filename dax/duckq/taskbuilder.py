@@ -26,7 +26,7 @@ from ..task import NeedInputsException, NoDataException
 from ..XnatUtils import decode_inputs
 from .taskqueue import TaskQueue
 from . import projectinfo
-from .processors_localdir import load_from_yaml as load_from_yaml_localdir
+from ..localdir.processors import load_from_yaml as load_from_yaml_localdir
 from ..processors import load_from_yaml as load_from_yaml_xnat
 
 

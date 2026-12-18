@@ -16,7 +16,7 @@ from ..cluster import PBS, cj_subcmd, DAX_SETTINGS, command_found
 from ..lockfiles import lock_flagfile, unlock_flagfile
 from .taskqueue import TaskQueue
 from . import projectinfo
-from .processors_localdir import load_from_yaml as load_from_yaml_localdir
+from ..localdir.processors import load_from_yaml as load_from_yaml_localdir
 from ..processors import load_from_yaml as load_from_yaml_xnat
 from ..XnatUtils import get_interface
 
