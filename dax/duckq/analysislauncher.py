@@ -1,4 +1,4 @@
-import os
+import os, shutil
 import logging
 import subprocess
 from datetime import datetime
@@ -892,7 +892,7 @@ class AnalysisLauncher(object):
         covar_file = f'{_adir}/{label}.csv'
 
         if analysis.get('COVARFILE', False):
-            self.save_covariates_file(analysis, covar_file)
+            shutil.copyfile(analysis['COVARFILE'], covar_file)
 
         # Build list of inputs
         inputlist = self.get_inputlist(analysis)
