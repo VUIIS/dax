@@ -935,7 +935,7 @@ class AnalysisLauncher(object):
             # Copy in covariates alongside batch file
             _src = analysis['COVARFILE']
             _dst = covar_file
-            print('copyfile:{_src}:{_dst}')
+            logger.info(f'copyfile:{_src}:{_dst}')
             shutil.copyfile(_src, _dst)
 
         # Submit the saved file
