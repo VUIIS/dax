@@ -892,9 +892,6 @@ class AnalysisLauncher(object):
         log_file = f'{_adir}/{label}.txt'
         covar_file = f'{_adir}/{label}.csv'
 
-        if analysis.get('COVARFILE', False):
-            shutil.copyfile(analysis['COVARFILE'], covar_file)
-
         # Build list of inputs
         inputlist = self.get_inputlist(analysis)
 
@@ -932,6 +929,14 @@ class AnalysisLauncher(object):
 
         # Save to file
         batch.write()
+
+        # Covariates file
+        if analysis.get('COVARFILE', False):
+            # Copy in covariates alongside batch file
+            _src = analysis['COVARFILE']
+            _dst = covar_file
+            print('copyfile:{_src}:{_dst}')
+            shutil.copyfile(_src, _dst)
 
         # Submit the saved file
         jobid, job_failed = batch.submit()
