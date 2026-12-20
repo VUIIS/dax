@@ -50,12 +50,13 @@ COMPLETED_STATUSES = [
 QUEUED_STATUSES = ['QUEUED', 'Q']
 
 ANALYSES_COLUMNS = [
-    'ID', 
+    'ID',
     'PROJECT',
     'LABEL',
+    'COVARFILE',
     'OTHERPROJECTS',
     'PROCREPO',
-    'INCLUDE', 
+    'INCLUDE',
     'EXCLUDE',
     'OUTDEST',
     'INDEST'
