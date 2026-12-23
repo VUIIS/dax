@@ -404,6 +404,20 @@ class Processor(object):
 
         return cmd
 
+    def build_raw_cmd(self, command, var2val):
+        command_txt = ''
+
+        # Append arguments for the singularity entrypoint
+        cargs = command.get('args', None)
+        if cargs:
+            # Unescape and then escape double quotes
+            cargs = cargs.replace('\\"', '"').replace('"', '\\\"')
+            command_txt = '{} {}'.format(command_txt, cargs)
+
+        command_txt = command_txt.format(**var2val)
+
+        return command_txt
+
     def build_singularity_cmd(self, runexec, command, var2val):
 
         if 'container' not in command:
@@ -490,6 +504,9 @@ class Processor(object):
 
         elif command['type'] == 'singularity_exec':
             txt = self.build_singularity_cmd('exec', command, var2val)
+
+        elif command['type'] == 'raw':
+            txt = self.build_raw_cmd(command, var2val)
 
         else:
             err = 'invalid command type: {}'.format(command['type'])
