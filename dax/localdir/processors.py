@@ -1395,7 +1395,12 @@ def _get_file_list(resource_dir, resource):
     for subdir, _, files in os.walk(resource_dir):
         for filename in files:
             rel_dir = os.path.relpath(subdir, resource_dir)
-            rel_file = os.path.join(rel_dir, filename)
+
+            if rel_dir == '.':
+                rel_file = filename
+            else:
+                rel_file = os.path.join(rel_dir, filename)
+            
             file_set.add(rel_file)
 
     file_list = list(file_set)
