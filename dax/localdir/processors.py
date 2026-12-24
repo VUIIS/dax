@@ -692,6 +692,7 @@ class Processor(object):
                 # Get list of all files in the resource, relative paths
                 resource_dir = _get_resource_dir(rootdir, vinput, resource)
                 file_list = _get_file_list(resource_dir, resource)
+                logger.debug(f'resource file list:{resource_dir}:{resource}:{file_list}')
 
                 if len(file_list) == 0:
                     logger.debug('empty or missing resource')
@@ -712,6 +713,8 @@ class Processor(object):
                     # Get base file name to be downloaded
                     fname = os.path.basename(fpath)
                 elif fmatch:
+                    logger.debug(f'{fmatch=}')
+
                     # Filter list based on regex matching
                     regex = re.compile(fnmatch.translate(fmatch))
                     file_list = [x for x in file_list if regex.match(x)]
